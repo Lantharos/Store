@@ -27,10 +27,15 @@ jobs:
           bun-version-file: package.json
       - name: Install the scanners and unpackers
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends \
-            clamav yara squashfs-tools msitools p7zip-full libarchive-tools binutils-multiarch zstd rpm \
-            gsettings-desktop-schemas
+          for wait in 0 120 300; do
+            sleep "$wait"
+            sudo apt-get update -q -o Acquire::Retries=5 &&
+              sudo apt-get install -yq --no-install-recommends -o Acquire::Retries=5 \
+                clamav yara squashfs-tools msitools p7zip-full libarchive-tools binutils-multiarch zstd rpm \
+                gsettings-desktop-schemas &&
+              exit 0
+          done
+          exit 1
       - id: day
         run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -43,7 +48,11 @@ jobs:
           sudo apparmor_parser --remove /etc/apparmor.d/usr.bin.freshclam
           mkdir -p "$CLAMAV_DATABASE"
           printf 'DatabaseDirectory %s\nDatabaseMirror database.clamav.net\n' "$CLAMAV_DATABASE" > "$RUNNER_TEMP/freshclam.conf"
-          freshclam --quiet --config-file="$RUNNER_TEMP/freshclam.conf"
+          for wait in 0 120 300; do
+            sleep "$wait"
+            freshclam --quiet --config-file="$RUNNER_TEMP/freshclam.conf" && exit 0
+          done
+          exit 1
       - run: bun install --frozen-lockfile
       - name: Check the release
         run: bun checks/src/main.ts
