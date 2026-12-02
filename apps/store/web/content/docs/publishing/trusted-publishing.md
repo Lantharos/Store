@@ -36,6 +36,8 @@ permissions:
 
 Every release records the branch or tag, the commit and the workflow run it came from, and the store page links to them.
 
+GitHub only records build attestations for a private repository on a paid plan. Without them, the release still publishes and a reviewer checks the build by hand.
+
 ## Limiting the branch
 
 Without a ref, the workflow can publish from any branch or tag it runs on. Set one to narrow that down: `refs/heads/main` accepts only runs on `main`, and `refs/tags/*` only runs for tags. A `*` matches anything, so `refs/heads/release/*` accepts every branch under `release/`.
