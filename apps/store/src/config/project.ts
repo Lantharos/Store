@@ -49,13 +49,13 @@ export function updaterOf(manifest: SchelfToml): Updater | null {
 
 async function repositoryOf(manifest: SchelfToml, app: AppRow, caller: Caller, file: string) {
   if (!manifest.repository) return { repository: null, repositoryId: null }
-  if (manifest.repository.toLowerCase() === app.repository?.toLowerCase())
-    return { repository: app.repository, repositoryId: app.repositoryId }
   if (
     caller.kind === "workflow" &&
     caller.repository.name.toLowerCase() === manifest.repository.toLowerCase()
   )
     return { repository: caller.repository.name, repositoryId: caller.repository.id }
+  if (manifest.repository.toLowerCase() === app.repository?.toLowerCase())
+    return { repository: app.repository, repositoryId: app.repositoryId }
   const account = caller.kind === "person" ? await githubAccount(caller.viewer.id) : null
   const found = await trustableRepository(manifest.repository, account)
   if (!found)
