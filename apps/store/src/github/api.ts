@@ -53,3 +53,26 @@ export async function visibleRepository(fullName: string, personal: string | und
   const found = await repository(fullName, personal)
   return personal || !found?.private ? found : null
 }
+
+export interface TrustableRepository {
+  name: string
+  id: string | null
+  ownerId: string | null
+}
+
+async function ownsOrBelongsTo(owner: string, account: { login: string; token: string }) {
+  if (owner.toLowerCase() === account.login.toLowerCase()) return true
+  const organizations = await github<{ login: string }[]>("/user/orgs?per_page=100", { token: account.token })
+  return organizations.some((organization) => organization.login.toLowerCase() === owner.toLowerCase())
+}
+
+export async function trustableRepository(
+  fullName: string,
+  account: { login: string; token: string } | null,
+): Promise<TrustableRepository | null> {
+  const found = await visibleRepository(fullName, account?.token)
+  if (found) return { name: found.full_name, id: String(found.id), ownerId: String(found.owner.id) }
+  const [owner] = fullName.split("/")
+  if (!account || !owner || !(await ownsOrBelongsTo(owner, account))) return null
+  return { name: fullName, id: null, ownerId: null }
+}

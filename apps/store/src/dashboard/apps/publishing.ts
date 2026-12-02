@@ -10,7 +10,7 @@ import { and, eq, isNull } from "drizzle-orm"
 import { Hono } from "hono"
 import type { SignedInVars } from "../../auth/session.ts"
 import { db, schema } from "../../db/client.ts"
-import { visibleRepository } from "../../github/api.ts"
+import { trustableRepository } from "../../github/api.ts"
 import { fail, readBody } from "../../lib/http.ts"
 import { randomId } from "../../lib/ids.ts"
 import { DAY_MS } from "../../lib/time.ts"
@@ -27,14 +27,18 @@ publishingRoutes.post("/:id/trusted-publishers", async (c) => {
   const { app } = await appAccess(c.var.viewer, c.req.param("id"), "apps")
   const input = await readBody(c, addTrustedPublisher)
   const account = await githubAccount(c.var.viewer.id)
-  const repo = await visibleRepository(input.repository, account?.token)
-  if (!repo) fail(422, `GitHub has no repository ${input.repository} that you can see`)
+  const repo = await trustableRepository(input.repository, account)
+  if (!repo)
+    fail(
+      422,
+      `GitHub has no repository ${input.repository} that you can see in your account or organizations`,
+    )
   const row = {
     id: randomId(),
     appId: app.id,
-    ownerId: String(repo.owner.id),
-    repositoryId: String(repo.id),
-    repository: repo.full_name,
+    ownerId: repo.ownerId,
+    repositoryId: repo.id,
+    repository: repo.name,
     workflow: input.workflow,
     environment: input.environment ?? null,
     ref: input.ref ?? null,

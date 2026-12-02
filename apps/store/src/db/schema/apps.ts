@@ -148,8 +148,8 @@ export const trustedPublisher = sqliteTable(
     appId: text("app_id")
       .notNull()
       .references(() => app.id, { onDelete: "cascade" }),
-    ownerId: text("owner_id").notNull(),
-    repositoryId: text("repository_id").notNull(),
+    ownerId: text("owner_id"),
+    repositoryId: text("repository_id"),
     repository: text("repository").notNull(),
     workflow: text("workflow").notNull(),
     environment: text("environment"),

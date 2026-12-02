@@ -273,8 +273,8 @@ export const reorderScreenshots = z.object({ ids: z.array(z.string()) })
 
 export interface TrustedPublisher {
   id: string
-  owner_id: string
-  repository_id: string
+  owner_id: string | null
+  repository_id: string | null
   repository: string
   workflow: string
   environment: string | null

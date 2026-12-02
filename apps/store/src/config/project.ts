@@ -11,7 +11,7 @@ import { and, count, eq } from "drizzle-orm"
 import { githubAccount } from "../dashboard/access.ts"
 import { db, schema } from "../db/client.ts"
 import { domainOf, refuseDomainClaim } from "../domains/state.ts"
-import { visibleRepository } from "../github/api.ts"
+import { trustableRepository } from "../github/api.ts"
 import { ensureChannel } from "../hosting/channels/channels.ts"
 import { endChannel, reopenChannel } from "../hosting/channels/ended.ts"
 import { cancelSwitch, latestSwitch, startSwitch } from "../hosting/channels/switches.ts"
@@ -56,11 +56,11 @@ async function repositoryOf(manifest: SchelfToml, app: AppRow, caller: Caller, f
     caller.repository.name.toLowerCase() === manifest.repository.toLowerCase()
   )
     return { repository: caller.repository.name, repositoryId: caller.repository.id }
-  const token = caller.kind === "person" ? (await githubAccount(caller.viewer.id))?.token : undefined
-  const found = await visibleRepository(manifest.repository, token)
+  const account = caller.kind === "person" ? await githubAccount(caller.viewer.id) : null
+  const found = await trustableRepository(manifest.repository, account)
   if (!found)
     fail(422, `${file} repository: GitHub has no repository ${manifest.repository} that Schelf can see`)
-  return { repository: found.full_name, repositoryId: String(found.id) }
+  return { repository: found.name, repositoryId: found.id }
 }
 
 export async function desiredProject(

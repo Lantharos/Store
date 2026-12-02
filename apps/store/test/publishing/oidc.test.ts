@@ -22,8 +22,9 @@ const claims: WorkflowClaims = {
 }
 
 const rule = {
-  ownerId: "45",
-  repositoryId: "123",
+  ownerId: "45" as string | null,
+  repositoryId: "123" as string | null,
+  repository: "mira/notes",
   workflow: ".github/workflows/schelf.yml",
   environment: null,
   ref: null,
@@ -90,6 +91,21 @@ describe("trusted publishers", () => {
         rule,
       ),
     ).toBe(true)
+  })
+
+  test("a repository Schelf couldn't see matches by name until its first publish", () => {
+    const unseen = { ...rule, ownerId: null, repositoryId: null, repository: "Mira/Notes" }
+    expect(matchesWorkflow(claims, unseen)).toBe(true)
+    expect(
+      matchesWorkflow(
+        {
+          ...claims,
+          repository: "eve/notes",
+          workflow_ref: "eve/notes/.github/workflows/schelf.yml@refs/heads/main",
+        },
+        unseen,
+      ),
+    ).toBe(false)
   })
 
   test("an environment rule needs that environment", () => {

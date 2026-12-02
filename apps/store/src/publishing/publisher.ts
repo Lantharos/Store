@@ -1,6 +1,6 @@
 import { waitUntil } from "cloudflare:workers"
 import { sha256Hex, TOKEN_PREFIX } from "@schelf/protocol"
-import { eq } from "drizzle-orm"
+import { and, eq, inArray, isNull } from "drizzle-orm"
 import { errors } from "jose"
 import { db, schema } from "../db/client.ts"
 import {
@@ -12,6 +12,7 @@ import {
   workflowPath,
 } from "../github/oidc.ts"
 import { fail } from "../lib/http.ts"
+import { recordHistory } from "../ops/events.ts"
 import type { AppRow } from "../signing/records.ts"
 
 const LAST_USED_GRANULARITY_MS = 60_000
@@ -48,6 +49,29 @@ async function dashboardToken(token: string, app: AppRow): Promise<Publisher> {
   return { origin: "manual", tokenId: row.id }
 }
 
+async function bindRepository(app: AppRow, rules: { id: string }[], claims: WorkflowClaims) {
+  await db.batch([
+    db
+      .update(schema.trustedPublisher)
+      .set({
+        repository: claims.repository,
+        repositoryId: claims.repository_id,
+        ownerId: claims.repository_owner_id,
+      })
+      .where(
+        inArray(
+          schema.trustedPublisher.id,
+          rules.map((rule) => rule.id),
+        ),
+      ),
+    db
+      .update(schema.app)
+      .set({ repository: claims.repository, repositoryId: claims.repository_id })
+      .where(and(eq(schema.app.id, app.id), isNull(schema.app.repositoryId))),
+  ])
+  recordHistory("app", app.id, `Confirmed ${claims.repository} on its first publish`)
+}
+
 async function trustedWorkflow(token: string, app: AppRow): Promise<Publisher> {
   const claims = await workflowClaims(token)
   const rules = await db
@@ -65,6 +89,8 @@ async function trustedWorkflow(token: string, app: AppRow): Promise<Publisher> {
       403,
       `${app.id} publishes only from ${trusted.map((rule) => rule.ref).join(" or ")}, and this run is for ${claims.ref}`,
     )
+  const unbound = trusted.filter((rule) => rule.repositoryId === null)
+  if (unbound.length) await bindRepository(app, unbound, claims)
   return {
     origin: "oidc",
     ref: claims.ref,

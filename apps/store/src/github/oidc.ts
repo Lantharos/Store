@@ -21,8 +21,9 @@ export interface WorkflowClaims {
 }
 
 export interface TrustedPublisherRule {
-  ownerId: string
-  repositoryId: string
+  ownerId: string | null
+  repositoryId: string | null
+  repository: string
   workflow: string
   environment: string | null
   ref: string | null
@@ -49,9 +50,12 @@ export function workflowPath(claims: Pick<WorkflowClaims, "repository" | "workfl
 const literal = (text: string) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
 
 export function matchesWorkflow(claims: WorkflowClaims, rule: TrustedPublisherRule) {
+  const sameRepository =
+    rule.repositoryId === null
+      ? claims.repository.toLowerCase() === rule.repository.toLowerCase()
+      : claims.repository_id === rule.repositoryId && claims.repository_owner_id === rule.ownerId
   return (
-    claims.repository_id === rule.repositoryId &&
-    claims.repository_owner_id === rule.ownerId &&
+    sameRepository &&
     workflowPath(claims) === rule.workflow &&
     (rule.environment === null || claims.environment === rule.environment)
   )

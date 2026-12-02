@@ -19,6 +19,8 @@ There are no keys to keep, rotate or lose, and nothing to paste into your reposi
 | Environment | `release`, or leave it empty         |
 | Ref         | `refs/heads/main`, or leave it empty |
 
+A private repository works the same way, as long as it belongs to you or one of your organisations. Schelf confirms it on the first publish, from the token GitHub gives that run.
+
 Schelf stores GitHub's numeric ids for the repository and its owner next to the names, so if the repository is deleted and someone re-creates one with the same name, it can't publish.
 
 ## What the workflow needs
