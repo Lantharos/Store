@@ -4,6 +4,8 @@ import { downloadReleaseAssets, releaseTag } from "./assets.ts"
 import { type Outcome, type Plan, program, schelf } from "./schelf.ts"
 import { writeSummary } from "./summary.ts"
 
+const UNAVAILABLE_ON_PLAN = /Feature not available/i
+
 const lines = (name: string) => core.getMultilineInput(name).filter(Boolean)
 
 async function attest(plan: Plan, token: string) {
@@ -16,8 +18,15 @@ async function attest(plan: Plan, token: string) {
       token,
     })
   } catch (error) {
+    const message = (error as Error).message
+    if (UNAVAILABLE_ON_PLAN.test(message)) {
+      core.warning(
+        `GitHub doesn't record build provenance for this private repository on its plan, so a reviewer checks the build by hand. ${message}`,
+      )
+      return
+    }
     throw new Error(
-      `Recording build provenance failed: ${(error as Error).message}. The job needs permissions: attestations: write and id-token: write.`,
+      `Recording build provenance failed: ${message}. The job needs permissions: attestations: write and id-token: write.`,
     )
   }
 }
