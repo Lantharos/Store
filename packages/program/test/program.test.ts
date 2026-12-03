@@ -41,8 +41,8 @@ async function serve(): Promise<Fixture> {
       return file === undefined ? new Response("missing", { status: 404 }) : new Response(file)
     },
   })
-  const root = await importSigningKey(await generateSigningSeed())
-  const storeKey = await importSigningKey(await generateSigningSeed())
+  const root = await importSigningKey(generateSigningSeed())
+  const storeKey = await importSigningKey(generateSigningSeed())
   const expires = new Date(Date.now() + DAY_MS).toISOString()
   const sign = async (key: string, document: object, by = storeKey) => {
     const signed = await signDocument(by, { path: key, serial: 1, expires, ...document })
@@ -52,7 +52,7 @@ async function serve(): Promise<Fixture> {
   await sign(
     paths.storeKeys,
     {
-      version: 1,
+      version: 2,
       issued: new Date().toISOString(),
       keys: [
         {
@@ -141,7 +141,7 @@ test("refuses a program that isn't what the index signed", async () => {
 
 test("refuses an index signed by a key the root didn't vouch for", async () => {
   await publish("0.4.1", PROGRAM)
-  const stranger = await importSigningKey(await generateSigningSeed())
+  const stranger = await importSigningKey(generateSigningSeed())
   const key = paths.tool("lantharos", "schelf")
   const forged = await signDocument(stranger, JSON.parse(fixture.files.get(key) as string))
   fixture.files.set(paths.signature(key), forged.signature)

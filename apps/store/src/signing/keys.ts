@@ -16,12 +16,22 @@ import { INDEX_CACHE } from "./write.ts"
 const FRESH_MS = 60_000
 
 let current: { key: Promise<SigningKey>; at: number } | undefined
+const imported = new Map<string, Promise<SigningKey>>()
+
+function imports(seed: string) {
+  let key = imported.get(seed)
+  if (!key) {
+    key = importSigningKey(seed)
+    imported.set(seed, key)
+  }
+  return key
+}
 
 async function heldKeys() {
   const rows = await db.select().from(schema.signingKey)
   const keys = await Promise.all([
-    importSigningKey(env.STORE_SIGNING_KEY),
-    ...rows.map(async (row) => importSigningKey(await unseal(row.sealedSeed))),
+    imports(env.STORE_HYBRID_SIGNING_KEY),
+    ...rows.map(async (row) => imports(await unseal(row.sealedSeed))),
   ])
   return new Map(keys.map((key) => [key.id, key]))
 }
@@ -64,7 +74,7 @@ export function forgetSigningKey() {
 }
 
 export async function prepareSigningKey() {
-  const seed = await generateSigningSeed()
+  const seed = generateSigningSeed()
   const key = await importSigningKey(seed)
   await db
     .insert(schema.signingKey)

@@ -31,7 +31,7 @@ const root = await importSigningKey(rootSeed)
 if (root.id !== ROOT_KEY.id) throw new Error("That isn't the store's root key")
 
 async function publishedKeys(): Promise<Unstamped<StoreKeys> & Partial<StoreKeys>> {
-  if (command === "init") return { version: 1, issued: new Date().toISOString(), keys: [], revoked: [] }
+  if (command === "init") return { version: 2, issued: new Date().toISOString(), keys: [], revoked: [] }
   const response = await fetch(`${DOWNLOAD_ORIGIN}/${paths.storeKeys}`)
   if (!response.ok) throw new Error(`Couldn't read the published store keys: ${response.status}`)
   return storeKeys.partial({ path: true, serial: true }).parse(await response.json())

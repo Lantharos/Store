@@ -18,7 +18,7 @@ export const storeKeyList = z.object({
 
 export const storeKeys = stamp.pick({ serial: true }).extend({
   path: z.literal(paths.storeKeys),
-  version: z.literal(1),
+  version: z.literal(2),
   issued: z.iso.datetime(),
   ...storeKeyList.shape,
 })

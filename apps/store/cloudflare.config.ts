@@ -1,3 +1,4 @@
+import { ROOT_KEY } from "@schelf/protocol"
 import { bindings, defineConfig, triggers } from "cf/config"
 import * as worker from "./src/index.ts" with { type: "cf-worker" }
 
@@ -60,7 +61,7 @@ export default defineConfig({
       DOWNLOAD_URL: bindings.text("https://dl.schelf.store"),
       NOTIFY_FROM: bindings.text("no-reply@schelf.store"),
       STORE_REPOSITORY_ID: bindings.text("1429206588"),
-      ROOT_PUBLIC_KEY: bindings.text("kP/cqtRR3PN+8X1gMdRBXRsfqLq0l5Lsbv54K6FnqJg="),
+      ROOT_PUBLIC_KEY: bindings.text(ROOT_KEY.public_key),
       ACCOUNT_ID: bindings.text("2e3bfcbc9512a7ab1ea3a9cb9a474b30"),
       ZONE_ID: bindings.text("9e8a783fcabea6b50799a30fbb6ba9dc"),
       DOWNLOADS: bindings.analyticsEngineDataset({
@@ -94,7 +95,7 @@ export default defineConfig({
       }),
       BETTER_AUTH_SECRET: bindings.secret(),
       UPLOAD_SECRET: bindings.secret(),
-      STORE_SIGNING_KEY: bindings.secret(),
+      STORE_HYBRID_SIGNING_KEY: bindings.secret(),
       GITHUB_CLIENT_ID: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),
       GITHUB_TOKEN: bindings.secret(),

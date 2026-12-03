@@ -1,6 +1,6 @@
 BETTER_AUTH_SECRET=any-long-random-string
 UPLOAD_SECRET=any-long-random-string
-STORE_SIGNING_KEY=base64-ed25519-seed
+STORE_HYBRID_SIGNING_KEY=base64-of-an-ed25519-seed-and-an-ml-dsa-65-seed
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 GITHUB_TOKEN=

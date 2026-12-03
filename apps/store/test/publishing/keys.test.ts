@@ -10,7 +10,7 @@ async function keysSignedBy(seed: string, entries: StoreKeys["keys"]) {
   return signDocument(root, {
     path: paths.storeKeys,
     serial: Date.now(),
-    version: 1,
+    version: 2,
     issued: LATER,
     keys: entries,
     revoked: [],
@@ -38,7 +38,7 @@ describe("store key rotation", () => {
 
   test("keys not signed by the root are refused", async () => {
     const prepared = await prepareSigningKey()
-    const forged = await keysSignedBy(await generateSigningSeed(), [
+    const forged = await keysSignedBy(generateSigningSeed(), [
       {
         id: prepared.id,
         public_key: prepared.publicKey,

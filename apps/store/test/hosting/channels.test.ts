@@ -224,7 +224,7 @@ describe("signed documents", () => {
     await rebuildApps([appId])
 
     const feed = await sabineFeed(appId, "beta")
-    const key = await importSigningKey(env.STORE_SIGNING_KEY)
+    const key = await importSigningKey(env.STORE_HYBRID_SIGNING_KEY)
     expect([feed.channel, feed.version]).toEqual(["beta", "1.0.0"])
     expect(await verifySabineFeed(key.publicKey, feed)).toBe(true)
   })

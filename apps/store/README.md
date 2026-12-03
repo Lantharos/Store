@@ -13,7 +13,7 @@ bun run test
 
 `bun run dev` builds the site once, then runs the Worker on port 8787 and the site with hot reload on port 5174, which is the one to open.
 
-`STORE_SIGNING_KEY` is a base64 Ed25519 seed and `SEALING_KEY` 32 random bytes in base64. Locally, also set `ROOT_PUBLIC_KEY` to a root of your own and sign store keys with it (`scripts/store-keys.ts init`), since the store only signs with keys its root vouches for.
+`STORE_HYBRID_SIGNING_KEY` is 64 random bytes in base64, an Ed25519 seed followed by an ML-DSA-65 seed, and `SEALING_KEY` 32 random bytes in base64. Locally, also set `ROOT_PUBLIC_KEY` to a root of your own and sign store keys with it (`scripts/store-keys.ts init`), since the store only signs with keys its root vouches for.
 
 ## Deploy
 
@@ -22,6 +22,8 @@ bun run deploy
 ```
 
 It builds the Pult definitions and the site, applies D1 migrations and deploys. The Worker sends its definitions to Pult itself the first time it runs a new version, using its `PULT_KEY` secret. Lantharos's own listings come from `OWNER_EMAIL=… bun scripts/seed-lantharos.ts --remote`, which finds every app and extension in Luft with a `schelf.toml` and takes its text, categories, links, colour and screenshots from its `store/listing.toml`; the store signs them on its next hourly run.
+
+`bun scripts/signatures.ts check` verifies every signed file and feed in the bucket against the root. Before a key change, `plan <trust-out> <store key .pub>` checks the newly signed store keys and lists what re-signing everything would rewrite.
 
 ## Pult
 
@@ -37,7 +39,7 @@ Set with `cf workers secrets update <name> --worker schelf`.
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BETTER_AUTH_SECRET`                       | Random string for sessions.                                                                                                                  |
 | `UPLOAD_SECRET`                            | Random string that signs upload tokens.                                                                                                      |
-| `STORE_SIGNING_KEY`                        | The store signing key (Ed25519 seed, base64). Its public half must be in `trust/v1/store-keys.json`.                                         |
+| `STORE_HYBRID_SIGNING_KEY`                 | The store signing key (Ed25519 and ML-DSA-65 seeds, base64). Its public half must be in `trust/v1/store-keys.json`.                          |
 | `SEALING_KEY`                              | 32 random bytes in base64 that seal store keys made for a rotation.                                                                          |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth app for signing in, callback `https://schelf.store/api/auth/callback/github`.                                                   |
 | `GITHUB_TOKEN`                             | Fine-grained token with Contents read and write on Lantharos/Store, to start the checks workflow. Without it releases go straight to review. |

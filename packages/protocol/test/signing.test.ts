@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import {
+  fromBase64,
   generateSigningSeed,
   importSigningKey,
   paths,
@@ -10,11 +11,13 @@ import {
   signSabineFeed,
   toBase64,
   trustedStoreKeys,
+  utf8,
   verifyDocument,
   verifySabineFeed,
+  verifySignature,
 } from "../src/index.ts"
 
-const SABINE_TEST_SEED = toBase64(new Uint8Array(32).fill(7))
+const SABINE_TEST_SEED = toBase64(new Uint8Array(64).fill(7))
 
 const feed: SabineFeed = {
   schema: 1,
@@ -67,13 +70,13 @@ describe("Sabine feeds", () => {
 
 describe("signed documents", () => {
   test("verify through a root-signed store-keys.json", async () => {
-    const root = await importSigningKey(await generateSigningSeed())
-    const store = await importSigningKey(await generateSigningSeed())
+    const root = await importSigningKey(generateSigningSeed())
+    const store = await importSigningKey(generateSigningSeed())
     const now = new Date("2026-11-03T00:00:00Z")
     const keys: StoreKeys = {
       path: paths.storeKeys,
       serial: 1,
-      version: 1,
+      version: 2,
       issued: now.toISOString(),
       keys: [
         {
@@ -107,5 +110,48 @@ describe("signed documents", () => {
 
     const forged = await signDocument(store, keys)
     expect(trustedStoreKeys(root.publicKey, forged.body, JSON.parse(forged.signature), now)).rejects.toThrow()
+  })
+})
+
+describe("hybrid signatures", () => {
+  const ED25519_SIGNATURE = 64
+  const message = utf8("index/v1/catalog.json")
+
+  function halfOf(seed: Uint8Array, half: 0 | 1) {
+    const stolen = new Uint8Array(64).fill(0xee)
+    stolen.set(seed.subarray(half * 32, half * 32 + 32), half * 32)
+    return importSigningKey(toBase64(stolen))
+  }
+
+  test("hold only when both the Ed25519 and the ML-DSA-65 half do", async () => {
+    const seed = generateSigningSeed()
+    const key = await importSigningKey(seed)
+    const signature = fromBase64(await key.sign(message))
+    expect(await verifySignature(key.publicKey, message, toBase64(signature))).toBe(true)
+    for (const at of [0, ED25519_SIGNATURE - 1, ED25519_SIGNATURE, signature.length - 1]) {
+      const altered = signature.slice()
+      altered[at]! ^= 1
+      expect(await verifySignature(key.publicKey, message, toBase64(altered))).toBe(false)
+    }
+  })
+
+  test("forge nothing for someone who broke one of the two algorithms", async () => {
+    const seed = fromBase64(generateSigningSeed())
+    const key = await importSigningKey(toBase64(seed))
+    for (const half of [0, 1] as const) {
+      const forger = await halfOf(seed, half)
+      expect(await verifySignature(key.publicKey, message, await forger.sign(message))).toBe(false)
+    }
+  })
+
+  test("don't combine halves of signatures over different messages", async () => {
+    const key = await importSigningKey(generateSigningSeed())
+    const signature = fromBase64(await key.sign(message))
+    const other = fromBase64(await key.sign(utf8("trust/v1/revocations.json")))
+    const spliced = new Uint8Array([
+      ...signature.subarray(0, ED25519_SIGNATURE),
+      ...other.subarray(ED25519_SIGNATURE),
+    ])
+    expect(await verifySignature(key.publicKey, message, toBase64(spliced))).toBe(false)
   })
 })

@@ -95,7 +95,7 @@ describe("publishing with a dashboard token", () => {
     await approve(started.release, "Reviewer")
     await rebuildApps([appId])
 
-    const key = await importSigningKey(env.STORE_SIGNING_KEY)
+    const key = await importSigningKey(env.STORE_HYBRID_SIGNING_KEY)
     const [index, signature] = await Promise.all([
       env.BUCKET.get(paths.app(appId)).then((object) => object!.text()),
       env.BUCKET.get(paths.signature(paths.app(appId))).then((object) =>

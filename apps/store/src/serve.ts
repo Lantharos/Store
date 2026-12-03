@@ -22,7 +22,7 @@ const app = new Hono()
 app.onError(handleError)
 
 app.use("/api/*", async (_, next) => {
-  if (!env.BETTER_AUTH_SECRET || !env.UPLOAD_SECRET || !env.STORE_SIGNING_KEY)
+  if (!env.BETTER_AUTH_SECRET || !env.UPLOAD_SECRET || !env.STORE_HYBRID_SIGNING_KEY)
     fail(503, "schelf.store isn't configured yet")
   await next()
 })

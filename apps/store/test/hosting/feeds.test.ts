@@ -78,7 +78,7 @@ describe("Sabine update feeds", () => {
     expect(feed.requires_sabine).toEqual({ major: 0, build: 68 })
     expect(Object.keys(feed.artifacts).sort()).toEqual(["windows-x86_64", "windows-x86_64-msi"])
     expect(feed.artifacts["windows-x86_64"]!.executable).toBe("Notes.exe")
-    const key = await importSigningKey(env.STORE_SIGNING_KEY)
+    const key = await importSigningKey(env.STORE_HYBRID_SIGNING_KEY)
     expect(feed.key).toBe(key.id)
     expect(await verifySabineFeed(key.publicKey, feed)).toBe(true)
   })
