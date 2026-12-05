@@ -14,7 +14,7 @@ No. Private repositories publish the same way. Reviewers look at the build inste
 
 ## Can I publish closed-source apps?
 
-Not yet. At launch every app on Schelf is open source under an OSI-approved or FSF-free licence.
+Yes. Anyone can host [closed-source apps](/docs/closed-source-apps) unlisted, and [verified publishers](/docs/verification) can list them in the store.
 
 ## Do I need a Sabine app?
 

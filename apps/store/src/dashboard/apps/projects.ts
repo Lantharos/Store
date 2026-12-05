@@ -14,6 +14,7 @@ import type { z } from "zod"
 import { db, schema } from "../../db/client.ts"
 import { trustableRepository } from "../../github/api.ts"
 import { reclaimPurged } from "../../hosting/deletion.ts"
+import { startingVisibility } from "../../hosting/listing.ts"
 import { fail, readBody } from "../../lib/http.ts"
 import { randomId } from "../../lib/ids.ts"
 import { recordHistory } from "../../ops/events.ts"
@@ -116,7 +117,7 @@ export async function addApp(c: Context<PublisherVars>) {
     kind: input.kind,
     format: input.format,
     updater: input.format === "sabine" ? "sabine" : null,
-    visibility: input.visibility,
+    visibility: startingVisibility(publisher, input),
   })
 }
 

@@ -16,4 +16,4 @@ Licence checks apply only when a project says it's open source. Then Schelf read
 
 ## Listing a closed-source app
 
-Closed-source apps can be [listed](/docs/host-your-releases#listed-or-unlisted) in the store too. The reviewer looks at the app as it runs, since there's no code to read, and the listing says it's closed source.
+Anyone can host a closed-source app unlisted. Listing one in the store needs a [verified publisher](/docs/verification), since there's no code for anyone to read: until then it starts unlisted, and you can ask to list it once you're verified. The reviewer looks at the app as it runs, since there's no code to read, and the listing says it's closed source.
