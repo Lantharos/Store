@@ -147,7 +147,10 @@ export async function appSettings(app: AppRow): Promise<AppSettings> {
         },
       ]),
     ),
-    config: app.configFiles ?? { schelf_toml: null, listing_toml: null, applied_at: null },
+    config: {
+      ...(app.configFiles ?? { schelf_toml: null, listing_toml: null, applied_at: null }),
+      ignored: app.filesIgnored,
+    },
     meta: {
       icon: mediaUrl(meta?.iconKey),
       categories: meta?.categories ?? [],

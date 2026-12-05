@@ -33,8 +33,7 @@
 
 <div class="max-w-3xl space-y-10">
   {#if channels.length > 1}
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="px-1 text-[15px] text-ink-soft">{channel === "stable" ? "Links for everyone" : `Links for people on ${channel}`}</p>
+    <div class="flex justify-end">
       <Segmented bind:value={channel} label="Channel" size="sm" options={channels.map((name) => ({ value: name, label: name[0]!.toUpperCase() + name.slice(1) }))} />
     </div>
   {/if}
@@ -54,7 +53,7 @@
 
   <section>
     <h2 class="px-1 font-semibold">A badge for your site</h2>
-    <p class="mt-0.5 px-1 text-[13px] leading-relaxed text-ink-muted">Sends people to {data.app.name}’s page on Schelf. The logo and colours are on the <a href="/brand" class="link">brand page</a>.</p>
+    <p class="mt-0.5 px-1 text-[13px] text-ink-muted">Links to {data.app.name}’s page. More on the <a href="/brand" class="link">brand page</a></p>
     <div class="mt-2.5 rounded-group bg-raised p-5"><BadgeBuilder link={data.links.page} /></div>
   </section>
 </div>

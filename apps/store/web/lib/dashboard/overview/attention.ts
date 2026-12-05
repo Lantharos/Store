@@ -34,10 +34,7 @@ export function notices(settings: AppSettings, releases: ReleaseSummary[]): Noti
     if (NEEDS_A_FIX.has(release.status))
       found.push({
         title: `${release.version} needs a fix`,
-        text:
-          release.status === "failed"
-            ? "A check failed, so it can't go out. Its page says what to change."
-            : "The reviewer asked for changes before it can go out.",
+        text: release.status === "failed" ? "A check failed" : "The reviewer asked for changes",
         href: `${base}/releases/${encodeURIComponent(release.id)}`,
         action: "See what's wrong",
       })
@@ -45,7 +42,7 @@ export function notices(settings: AppSettings, releases: ReleaseSummary[]): Noti
   if (gaps.length)
     found.push({
       title: "Finish the listing",
-      text: `It still needs ${list(gaps)} before a release can be reviewed.`,
+      text: `Still needs ${list(gaps)}`,
       href: `${base}/listing`,
       action: "Edit the listing",
     })
@@ -57,7 +54,7 @@ export function notices(settings: AppSettings, releases: ReleaseSummary[]): Noti
     ].filter((item): item is string => typeof item === "string")
     found.push({
       title: `Moving to ${frameworkName(move.to)}`,
-      text: `Still to ship: ${list(left)}.`,
+      text: `Still to ship: ${list(left)}`,
       href: `${base}/updates`,
       action: "See the move",
     })
@@ -65,7 +62,7 @@ export function notices(settings: AppSettings, releases: ReleaseSummary[]): Noti
   if (app.listing_requested)
     found.push({
       title: "Waiting to be listed",
-      text: "A reviewer is looking at the project. You'll get an email when they decide.",
+      text: "You'll get an email when a reviewer decides",
       href: `${base}/settings`,
       action: "Settings",
     })

@@ -44,9 +44,7 @@
   <div class="flex flex-wrap items-end justify-between gap-4 px-1">
     <div>
       <h2 class="font-semibold">Tokens</h2>
-      <p class="mt-0.5 max-w-xl text-[13px] leading-relaxed text-ink-muted">
-        For <span class="font-mono text-[13px]">schelf publish</span> outside GitHub Actions. Releases sent with a token are marked as uploaded by you.
-      </p>
+      <p class="mt-0.5 text-[13px] text-ink-muted">For publishing from outside GitHub Actions</p>
     </div>
     {#if session.can("apps")}<button type="button" class="button button-sm button-quiet" onclick={() => ((name = ""), (created = null), (creating = true))}>Create a token</button>{/if}
   </div>
@@ -61,7 +59,7 @@
         {#if session.can("apps")}<button type="button" class="button button-sm button-danger" onclick={() => ((revoking = token), (revokeOpen = true))}>Revoke</button>{/if}
       </li>
     {:else}
-      <li class="px-5 py-5 text-[15px] text-ink-muted">No tokens. You only need one to publish from somewhere other than GitHub Actions.</li>
+      <li class="px-5 py-5 text-[15px] text-ink-muted">No tokens</li>
     {/each}
   </ul>
 </section>

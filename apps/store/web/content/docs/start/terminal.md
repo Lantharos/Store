@@ -6,6 +6,12 @@ description: Go from a repository to a listed app with the schelf command alone,
 
 Everything the dashboard does, the `schelf` command does too. A person signs in once and approves a few things in the browser; the rest needs no clicking. Run every command in the app's repository, which needs a GitHub remote.
 
+Coding agents can install this guide as a skill:
+
+```sh
+npx skills add schelf.store
+```
+
 ## 1. Sign in
 
 ```sh
@@ -38,7 +44,7 @@ bunx schelf check
 bunx schelf apply
 ```
 
-`check` validates both files and previews the page; each problem names the file, the key and what's allowed, and it exits 1 while something must be fixed. Editors complete both files from the schemas at [schelf.store/schemas/schelf.toml.json](/schemas/schelf.toml.json) and [schelf.store/schemas/listing.toml.json](/schemas/listing.toml.json). `apply` makes the store match the files and lists each change. The files win: the dashboard shows what they set, read-only.
+`check` validates both files and previews the page; each problem names the file, the key and what's allowed, and it exits 1 while something must be fixed. Editors complete both files from the schemas at [schelf.store/schemas/schelf.toml.json](/schemas/schelf.toml.json) and [schelf.store/schemas/listing.toml.json](/schemas/listing.toml.json). `apply` makes the store match the files and lists each change. The files win: the dashboard shows what they set, read-only, unless the person chooses **Manage here** in the project's settings, after which `apply` leaves it alone.
 
 ## 4. Publish
 

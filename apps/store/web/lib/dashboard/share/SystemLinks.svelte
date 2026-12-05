@@ -21,7 +21,7 @@
   )
 </script>
 
-<Disclosure title="Links for each system" description="For a page with its own button per system. Each one follows new releases too.">
+<Disclosure title="Links for each system" description="A link per system, each following new releases">
   <ul class="divide-y divide-hairline">
     {#each rows as row (row.key)}
       <li class="flex items-center gap-4 px-5 py-3">

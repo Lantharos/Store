@@ -17,19 +17,19 @@
       {
         value: "open",
         title: "Open source",
-        text: "Its page links to the code, and Schelf checks each release against the source and its licence.",
+        text: "Releases are checked against the source",
         icon: Code,
       },
       {
         value: "proprietary",
         title: "Closed source",
-        text: "Its page says so, and each release is checked as a build, without looking at the code.",
+        text: "Releases are checked as builds",
         icon: Lock,
       },
     ]}
   />
   {#if fields.distribution === "open"}
-    <Field label="Licence" note="Optional" hint="As an SPDX id, like MIT or GPL-3.0-or-later.">
+    <Field label="Licence" note="Optional" hint="An SPDX id, like MIT">
       <input class="field" bind:value={fields.licence} placeholder="MIT" spellcheck="false" autocomplete="off" />
     </Field>
   {/if}

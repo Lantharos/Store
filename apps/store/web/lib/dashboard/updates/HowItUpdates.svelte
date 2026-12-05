@@ -17,17 +17,15 @@
   )
   const setup = $derived(app.updater && current ? feedSetup(app.updater, current.url) : null)
   const DESCRIPTIONS = {
-    sabine: "The app checks Schelf's signed feed and updates itself on every system.",
-    electron: "The app reads its feed from Schelf, and follows each release's rollout.",
-    tauri: "The app reads its feed from Schelf, signed with your own updater key.",
+    sabine: "Updates itself from Schelf's signed feed",
+    electron: "Reads its feed from Schelf",
+    tauri: "Reads its feed from Schelf, signed with your key",
   }
 </script>
 
 <Group title="How it updates" rows>
-  <Row title={frameworkName(app.updater)} description={app.updater ? DESCRIPTIONS[app.updater] : "People download each new version themselves, from your links."}>
-    {#if file}
-      <span class="font-mono text-[12px] text-ink-muted">{file} · {app.format === "files" ? "updater" : "format"}</span>
-    {:else if !moving && session.can("apps")}
+  <Row title={frameworkName(app.updater)} description={app.updater ? DESCRIPTIONS[app.updater] : "People download new versions from your links"}>
+    {#if !file && !moving && session.can("apps")}
       <a href="/dashboard/apps/{app.id}/updates/move" class="button button-sm button-quiet">{app.updater ? "Change" : "Add an updater"}</a>
     {/if}
   </Row>
@@ -47,7 +45,7 @@
 
 {#if setup}
   <section class="mt-6">
-    <p class="px-1 text-[15px] text-ink-soft">Point the app at it in {setup.file}:</p>
+    <p class="px-1 text-[15px] text-ink-soft">In {setup.file}:</p>
     <div class="mt-3"><CodeBlock title={setup.file} lang={setup.lang} code={setup.code} /></div>
   </section>
 {/if}

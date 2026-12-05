@@ -6,6 +6,7 @@ import {
   promoteRelease,
   RESERVED_SLUGS,
   schelfTomlFor,
+  setFilesIgnored,
   setProjectDomain,
   startSwitch as startSwitchRequest,
   updateChannel,
@@ -60,6 +61,20 @@ hostingRoutes.patch("/:id/hosting", async (c) => {
   const updated = (await db.query.app.findFirst({ where: eq(schema.app.id, app.id) }))!
   await resignApp(app.id)
   return c.json(await appSettings(updated))
+})
+
+hostingRoutes.put("/:id/files", async (c) => {
+  const { app } = await appAccess(c.var.viewer, c.req.param("id"), "apps")
+  const { ignored } = await readBody(c, setFilesIgnored)
+  if (!app.configFiles) fail(409, "The project has no files to follow")
+  await db.update(schema.app).set({ filesIgnored: ignored }).where(eq(schema.app.id, app.id))
+  recordHistory(
+    "app",
+    app.id,
+    ignored ? "Managed in the dashboard" : "Managed in its files",
+    c.var.viewer.name,
+  )
+  return c.json(await appSettings({ ...app, filesIgnored: ignored }))
 })
 
 hostingRoutes.put("/:id/domain", async (c) => {

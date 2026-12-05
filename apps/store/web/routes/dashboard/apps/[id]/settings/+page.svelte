@@ -7,6 +7,7 @@
   import DeleteProject from "#lib/dashboard/project/DeleteProject.svelte"
   import Publishers from "#lib/dashboard/project/publishing/Publishers.svelte"
   import Tokens from "#lib/dashboard/project/publishing/Tokens.svelte"
+  import Source from "#lib/dashboard/project/Source.svelte"
   import Systems from "#lib/dashboard/project/Systems.svelte"
   import Visibility from "#lib/dashboard/project/Visibility.svelte"
 
@@ -17,6 +18,7 @@
 <svelte:head><title>Settings · {data.app.name} · Schelf for developers</title></svelte:head>
 
 <div class="max-w-3xl space-y-12">
+  <Source bind:settings={() => data, (next) => settings.set(next)} />
   <Visibility bind:settings={() => data, (next) => settings.set(next)} />
   <Address bind:settings={() => data, (next) => settings.set(next)} />
   <Domain bind:settings={() => data, (next) => settings.set(next)} />

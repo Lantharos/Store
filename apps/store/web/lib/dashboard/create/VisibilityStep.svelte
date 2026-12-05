@@ -14,13 +14,13 @@
     {
       value: "listed",
       title: "Listed",
-      text: "In the store, in search and in Schelf on Luft, where people install it in a click. A person reviews every release before it goes out.",
+      text: "In the store and on Luft. A person reviews every release.",
       icon: Eye,
     },
     {
       value: "unlisted",
       title: "Unlisted",
-      text: "Only people with the link find it. Releases from GitHub go out as soon as Schelf's checks pass, and you can ask to list it later.",
+      text: "Only people with the link find it",
       icon: Link,
     },
   ]}

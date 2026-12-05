@@ -77,8 +77,8 @@
     disabled={busy}
   >
     <FileUp class="size-6 text-ink-muted" />
-    <span class="font-medium">Drop the release's files here, or choose them</span>
-    <span class="text-[13px] text-ink-muted">Installers, archives, programs and APKs. Add a .sig file next to a file to give it its updater signature.</span>
+    <span class="font-medium">Drop the files here, or choose them</span>
+    <span class="text-[13px] text-ink-muted">A .sig next to a file signs it for updates</span>
   </FilePicker>
 
   {#each upload.problems as problem (problem)}<p class="text-[15px] text-danger">{problem}</p>{/each}
@@ -107,7 +107,7 @@
     <Field label="Version">
       <input class="field tabular" bind:value={version} placeholder="1.4.0" required spellcheck="false" />
     </Field>
-    <Field label="Channel" note="Optional" hint="Stable unless the version names one, like 1.4.0-beta.2.">
+    <Field label="Channel" note="Optional">
       <input class="field" bind:value={channel} placeholder="stable" spellcheck="false" />
     </Field>
   </div>
@@ -118,7 +118,7 @@
     <div class="flex items-start justify-between gap-6 rounded-group bg-raised p-5">
       <div>
         <p class="font-medium">This is the bridge</p>
-        <p class="text-[13px] leading-relaxed text-ink-muted">The last build made the old way, whose only job is to install the new one.</p>
+        <p class="text-[13px] text-ink-muted">The last old build, which installs the new one</p>
       </div>
       <Switch label="This is the bridge" bind:checked={bridge} />
     </div>

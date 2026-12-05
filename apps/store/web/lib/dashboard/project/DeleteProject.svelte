@@ -33,8 +33,8 @@
   <Row
     title="Delete {name}"
     description={shipped
-      ? "Its page, links and updates stop at once. People who have it keep the version they have. You can restore it for 30 days."
-      : "Nothing has been released, so it's removed right away, with everything you've set up."}
+      ? "Its page, links and updates stop. Restorable for 30 days."
+      : "Removed right away, with everything you've set up"}
   >
     <button type="button" class="button button-sm button-danger" onclick={() => ((typed = ""), (open = true))}>Delete</button>
   </Row>

@@ -23,7 +23,7 @@
 
 <Group title="Links" rows>
   {#if session.can("apps")}
-    <Row title="Address" description="Its page and download links. Changing it changes every link, and old ones stop working.">
+    <Row title="Address" description="Changing it breaks existing links">
       {#snippet below()}
         <form class="mt-2 flex flex-wrap items-center gap-2" onsubmit={save}>
           <div class="field flex h-10 min-w-0 flex-1 items-center font-mono text-[14px] focus-within:shadow-[0_0_0_2px_var(--accent)] sm:max-w-sm">
@@ -36,12 +36,8 @@
     </Row>
   {/if}
   {#if app.kind !== "extension"}
-    <Row title="Links follow the rollout" description="Off, download links wait until a release reaches everyone. On, they hand it out to the same share of people as it rolls out.">
-      {#if file}
-        <span class="text-[15px] text-ink-soft">{app.latest_follows_rollout ? "On" : "Off"}<span class="ml-2 font-mono text-[12px] text-ink-muted">{file} · links.follow_rollout</span></span>
-      {:else}
-        <Switch label="Links follow the rollout" checked={app.latest_follows_rollout} onchange={async (latest_follows_rollout) => (settings = await saveHosting(settings, { latest_follows_rollout }))} />
-      {/if}
+    <Row title="Links follow the rollout" description="Off, links wait until a release reaches everyone">
+      <Switch label="Links follow the rollout" checked={app.latest_follows_rollout} disabled={!!file} onchange={async (latest_follows_rollout) => (settings = await saveHosting(settings, { latest_follows_rollout }))} />
     </Row>
   {/if}
 </Group>

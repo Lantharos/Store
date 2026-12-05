@@ -34,7 +34,7 @@
 </script>
 
 <div class="space-y-6">
-  <Field label="App id" note={optional ? "Optional" : undefined} hint={optional ? "Your app's own id, like electron-builder's appId, your Tauri identifier or your AppStream id. Leave it empty and the project goes by its address. It can't change after the first release." : "The same id as in Sabine.toml, your AppStream file and desktop entry. It can't change after the first release."} error={id && !valid.success ? valid.error.issues[0]?.message : null}>
+  <Field label="App id" note={optional ? "Optional" : undefined} hint={optional ? "Like your appId or Tauri identifier. Fixed after the first release." : "The id in Sabine.toml. Fixed after the first release."} error={id && !valid.success ? valid.error.issues[0]?.message : null}>
     <input bind:value={id} class="field font-mono text-[15px]" spellcheck="false" autocomplete="off" placeholder="io.github.you.Notes" />
   </Field>
 

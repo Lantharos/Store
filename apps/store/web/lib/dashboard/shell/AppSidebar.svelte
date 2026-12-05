@@ -1,5 +1,6 @@
 <script lang="ts">
   import BookOpen from "@lucide/svelte/icons/book-open"
+  import ChevronDown from "@lucide/svelte/icons/chevron-down"
   import Plus from "@lucide/svelte/icons/plus"
   import Search from "@lucide/svelte/icons/search"
   import { page } from "$app/state"
@@ -10,6 +11,7 @@
   import { projectGroups } from "../project/list/groups.ts"
   import PublisherSwitcher from "../publishers/PublisherSwitcher.svelte"
   import { RELEASE_STATUS, TONE_DOT } from "../releases/status.ts"
+  import { collapsed, toggleGroup } from "./collapsed.svelte.ts"
   import NavLink from "./NavLink.svelte"
   import UserRow from "./UserRow.svelte"
 
@@ -31,8 +33,17 @@
 
   <nav aria-label="Projects" class="-mx-4 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-4">
     {#each projectGroups(session.apps) as group (group.group)}
-      <p class="px-2 pt-3 pb-1 text-[13px] text-ink-muted first:pt-0">{group.label}</p>
-      {#each group.apps as app (app.id)}
+      {@const folded = collapsed.has(group.group)}
+      <button
+        type="button"
+        aria-expanded={!folded}
+        onclick={() => toggleGroup(group.group)}
+        class="group flex w-full items-center gap-1 px-2 pt-3 pb-1 text-[13px] text-ink-muted transition-colors first:pt-0 hover:text-ink"
+      >
+        {group.label}
+        <ChevronDown class="size-3.5 transition-[rotate,opacity] {folded ? '-rotate-90' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}" />
+      </button>
+      {#each folded ? group.apps.filter((app) => path.startsWith(appPath(app.id))) : group.apps as app (app.id)}
         {@const status = app.release_status ? RELEASE_STATUS[app.release_status] : null}
         <a
           href={appPath(app.id)}

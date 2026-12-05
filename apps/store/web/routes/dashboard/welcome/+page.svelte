@@ -3,7 +3,6 @@
   import { api } from "#lib/dashboard/api/client.ts"
   import { endpoints } from "#lib/dashboard/api/endpoints.ts"
   import { session } from "#lib/dashboard/api/session.svelte.ts"
-  import AgentPath from "#lib/dashboard/overview/AgentPath.svelte"
   import Agreement from "#lib/dashboard/publishers/Agreement.svelte"
   import PendingInvites from "#lib/dashboard/publishers/PendingInvites.svelte"
   import Logo from "#lib/Logo.svelte"
@@ -43,7 +42,7 @@
       <h2 class="mt-10 text-lg font-semibold">Or publish as yourself</h2>
     {:else}
       <h1 class="mt-6 text-[26px] font-semibold tracking-[-0.02em]">How should people know you?</h1>
-      <p class="mt-1.5 text-[15px] leading-relaxed text-ink-soft">This name is shown on your apps' pages. Publishing for a company or a team? Start with yourself, then create an organisation and invite the others.</p>
+      <p class="mt-1.5 text-[15px] leading-relaxed text-ink-soft">Shown on your apps' pages. For a team, start with yourself and add an organisation later.</p>
     {/if}
 
     <form class="mt-7 space-y-6" onsubmit={submit}>
@@ -54,7 +53,6 @@
       {#if save.error}<p class="text-[15px] text-danger" role="alert">{save.error}</p>{/if}
       <button class="button button-primary w-full" disabled={!agreed || !name.trim() || save.busy}>Continue</button>
     </form>
-    <AgentPath class="mt-4 text-center" />
     <button type="button" class="mt-3 w-full text-[15px] text-ink-muted hover:text-ink" onclick={() => session.signOut().then(() => goto("/"))}>Sign out</button>
   </div>
 </main>

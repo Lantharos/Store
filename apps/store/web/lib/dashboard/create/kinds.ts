@@ -37,7 +37,7 @@ const HOSTED_STEPS: Step[] = ["kind", "name", "id", "source", "publishing", "fin
 export const KINDS: Record<ProjectKind, KindInfo> = {
   sabine: {
     title: "Luft or Sabine app",
-    text: "One app for Luft, Linux, Windows and macOS, installed and kept up to date by Schelf.",
+    text: "Installed and kept up to date by Schelf",
     icon: AppWindow,
     steps: STORE_STEPS,
     store: { kind: "app", format: "sabine" },
@@ -45,7 +45,7 @@ export const KINDS: Record<ProjectKind, KindInfo> = {
   },
   extension: {
     title: "Luft extension",
-    text: "Adds something to Luft's desktop, and installs from Schelf in a click.",
+    text: "Adds to Luft's desktop, installs in a click",
     icon: Puzzle,
     steps: ["kind", "name", "id", "source", "publishing", "finish"],
     store: { kind: "extension", format: "luft-extension" },
@@ -53,7 +53,7 @@ export const KINDS: Record<ProjectKind, KindInfo> = {
   },
   electron: {
     title: "Electron app",
-    text: "Download links for every system, and updates through electron-updater.",
+    text: "Download links and electron-updater feeds",
     icon: Atom,
     steps: HOSTED_STEPS,
     updater: "electron",
@@ -61,7 +61,7 @@ export const KINDS: Record<ProjectKind, KindInfo> = {
   },
   tauri: {
     title: "Tauri app",
-    text: "Download links for every system, and signed updates through Tauri's updater.",
+    text: "Download links and signed updater feeds",
     icon: Feather,
     steps: HOSTED_STEPS,
     updater: "tauri",
@@ -69,7 +69,7 @@ export const KINDS: Record<ProjectKind, KindInfo> = {
   },
   appimage: {
     title: "AppImage",
-    text: "One file for any Linux, which Luft runs in its sandbox.",
+    text: "One file for any Linux",
     icon: Package,
     steps: STORE_STEPS,
     store: { kind: "app", format: "appimage" },
@@ -77,7 +77,7 @@ export const KINDS: Record<ProjectKind, KindInfo> = {
   },
   files: {
     title: "Something else",
-    text: "Installers, programs, APKs or archives, with download links that never go stale.",
+    text: "Installers, programs, APKs or archives",
     icon: FileBox,
     steps: HOSTED_STEPS,
     uploads: true,

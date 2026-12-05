@@ -27,7 +27,7 @@
             <span class="block truncate font-mono text-[13px] text-ink-muted">{app.publisher_slug}/{app.slug}{app.visibility === "unlisted" ? " · unlisted" : ""}</span>
           </span>
         </span>
-        <span class="text-[15px] tabular text-ink-soft max-md:text-right">{app.version ?? "–"}</span>
+        <span class="truncate text-[15px] tabular text-ink-soft max-md:text-right" title={app.version ?? undefined}>{app.version ?? "–"}</span>
         <span class="flex items-center gap-2 text-[15px] text-ink-soft max-md:col-start-1 {app.kind === 'extension' ? 'max-md:pl-26' : 'max-md:pl-15'}">
           {#if status}
             <span class="size-2 shrink-0 rounded-full {TONE_DOT[status.tone]}"></span><span class="truncate">{status.label}</span>

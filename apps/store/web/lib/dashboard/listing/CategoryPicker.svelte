@@ -6,7 +6,11 @@
   import { flip } from "svelte/animate"
   import { CATEGORY_CHOICES, categoryLabel } from "../../store/categories.ts"
 
-  let { categories = $bindable(), saved }: { categories: string[]; saved: string[] } = $props()
+  let {
+    categories = $bindable(),
+    saved,
+    locked,
+  }: { categories: string[]; saved: string[]; locked: boolean } = $props()
 
   let dragging = $state<string | null>(null)
   let announcement = $state("")
@@ -68,6 +72,7 @@
           animate:flip={{ duration: still ? 0 : 220 }}
           class="flex items-center gap-1 rounded-xl py-1 pr-1 pl-1 transition-[box-shadow,scale] {dragging === name ? 'relative z-10 scale-[1.02] bg-raised shadow-float' : 'bg-well'}"
         >
+          {#if !locked}
           <button
             type="button"
             data-handle
@@ -78,19 +83,23 @@
           >
             <GripVertical class="size-4" />
           </button>
-          <span class="min-w-0 flex-1 truncate text-[15px]">{categoryLabel(name)}</span>
+          {/if}
+          <span class="min-w-0 flex-1 truncate text-[15px] {locked ? 'px-3' : ''}">{categoryLabel(name)}</span>
           {#if index === 0}
             <span class="px-2 text-[13px] text-ink-muted">Primary</span>
-          {:else}
+          {:else if !locked}
             <button type="button" onclick={() => move(name, 0)} class="rounded-lg px-2 py-1 text-[13px] text-ink-muted hover:text-ink">Make primary</button>
           {/if}
+          {#if !locked}
           <button type="button" aria-label="Remove {categoryLabel(name)}" onclick={() => remove(name)} class="grid size-8 shrink-0 place-items-center rounded-lg text-ink-muted hover:text-ink">
             <X class="size-4" />
           </button>
+          {/if}
         </li>
       {/each}
     </ol>
   {/if}
+  {#if !locked}
   <div class="flex flex-wrap gap-2">
     {#each choices as name (name)}
       <button type="button" disabled={full} onclick={() => add(name)} class="button button-sm button-quiet">
@@ -98,5 +107,6 @@
       </button>
     {/each}
   </div>
+  {/if}
   <p aria-live="polite" class="sr-only">{announcement}</p>
 </div>

@@ -58,6 +58,7 @@ export const app = sqliteTable(
     replacedBy: text("replaced_by"),
     replacedNote: text("replaced_note"),
     configFiles: text("config_files", { mode: "json" }).$type<ConfigFiles>(),
+    filesIgnored: integer("files_ignored", { mode: "boolean" }).notNull().default(false),
     platforms: text("platforms", { mode: "json" }).$type<Platform[]>(),
     privacy: text("privacy", { mode: "json" }).$type<Privacy>(),
     parts: text("parts", { mode: "json" }).$type<PartPlan["parts"]>().notNull().default(sql`'{}'`),

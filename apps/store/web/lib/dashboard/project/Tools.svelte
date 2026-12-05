@@ -7,10 +7,8 @@
   import { api } from "../api/client.ts"
   import { endpoints } from "../api/endpoints.ts"
   import { session } from "../api/session.svelte.ts"
-  import { schelfFile } from "../files/files.ts"
 
   let { settings = $bindable() }: { settings: AppSettings } = $props()
-  const file = $derived(schelfFile(settings) ?? "schelf.toml")
   let claiming = $state<ProjectTool>()
   let asking = $state(false)
 
@@ -39,8 +37,6 @@
       <Row title={tool.address} description={SHORT[tool.short]}>
         {#if tool.short === "free" && session.can("apps")}
           <button type="button" class="button button-sm button-quiet" onclick={() => ((claiming = tool), (asking = true))}>Use {tool.name}</button>
-        {:else}
-          <span class="font-mono text-[12px] text-ink-muted">{file} · {tool.part ? `parts.${tool.part}.tool` : "tool"}</span>
         {/if}
         {#snippet below()}
           {#each [tool.install, tool.add] as line (line)}

@@ -232,6 +232,13 @@
       "when": 1796229579718,
       "tag": "0032_unseen_repositories",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1796472973882,
+      "tag": "0033_files_ignored",
+      "breakpoints": true
     }
   ]
 }

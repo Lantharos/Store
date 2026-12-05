@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AppSettings, Namespace } from "@schelf/protocol"
+  import AgentStart from "#lib/dashboard/agents/AgentStart.svelte"
   import { endpoints } from "#lib/dashboard/api/endpoints.ts"
   import { resource } from "#lib/dashboard/api/resource.svelte.ts"
   import { session } from "#lib/dashboard/api/session.svelte.ts"
@@ -20,6 +21,8 @@
   const fields = $derived(draft.fields)
   const save = new Task({ inline: true })
   let created = $state<AppSettings | null>(null)
+  let manual = $state(false)
+  const agent = $derived(draft.current === "kind" && !manual && !draft.started)
 
   $effect(() => {
     if (!created) draft.save()
@@ -35,20 +38,11 @@
     finish: "",
   }
   const heading = $derived(
-    draft.current === "finish"
-      ? `${created?.app.name ?? fields.name} is ready for its first release`
-      : HEADINGS[draft.current],
-  )
-  const lead = $derived(
-    {
-      kind: "Schelf asks only what that kind of project needs.",
-      name: null,
-      id: null,
-      visibility: null,
-      source: null,
-      publishing: "You can add the other way later.",
-      finish: "It takes a few minutes, and every release after this works the same way.",
-    }[draft.current],
+    agent
+      ? "Hand it to your agent"
+      : draft.current === "finish"
+        ? `${created?.app.name ?? fields.name} is ready for its first release`
+        : HEADINGS[draft.current],
   )
   const last = $derived(draft.steps.indexOf("finish") - 1 === fields.step)
   const ready = $derived(
@@ -84,15 +78,16 @@
 <svelte:head><title>New project · Schelf for developers</title></svelte:head>
 
 <form class="mx-auto max-w-2xl pb-16" onsubmit={next}>
-  <Progress steps={draft.steps} current={fields.step} />
+  {#if !agent}<Progress steps={draft.steps} current={fields.step} />{/if}
 
-  {#key draft.current}
-    <div class="enter mt-10">
+  {#key `${draft.current}:${agent}`}
+    <div class="enter {agent ? '' : 'mt-10'}">
       <h1 class="text-[28px] leading-tight font-semibold tracking-[-0.02em] sm:text-[32px]">{heading}</h1>
-      {#if lead}<p class="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">{lead}</p>{/if}
 
       <div class="mt-8">
-        {#if draft.current === "kind"}
+        {#if agent}
+          <AgentStart onmanual={() => (manual = true)} />
+        {:else if draft.current === "kind"}
           <KindStep chosen={fields.kind} onchoose={(kind) => draft.choose(kind)} />
         {:else if draft.current === "name"}
           <NameStep {draft} publisher={publisher.slug} />

@@ -172,6 +172,10 @@
     color: var(--ink-muted);
   }
 
+  &:disabled {
+    color: var(--ink-soft);
+  }
+
   &:focus-visible,
   &:focus {
     box-shadow: 0 0 0 2px var(--accent);

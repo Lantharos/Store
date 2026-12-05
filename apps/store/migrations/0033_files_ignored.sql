@@ -1,0 +1,1 @@
+ALTER TABLE `app` ADD `files_ignored` integer DEFAULT false NOT NULL;

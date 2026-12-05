@@ -9,7 +9,7 @@ Everything about a project that isn't a person, a secret or a permission to publ
 - `schelf.toml` says how the project is built and published.
 - `listing.toml`, in the folder `schelf.toml` names, describes the store page, with the icon and screenshots beside it.
 
-`schelf apply` makes the store match them, and every release from your workflow applies them too. The files win: whatever the dashboard had for a field is replaced, and the dashboard shows those fields read-only with the file and key that set them. Editors that read [JSON Schema](https://json-schema.org) complete and check both files from the `#:schema` line at their top.
+`schelf apply` makes the store match them, and every release from your workflow applies them too. The files win: whatever the dashboard had for a field is replaced, and the dashboard shows those fields read-only. To edit them in the dashboard instead, choose **Manage here** in the project's **Settings**; `schelf apply` then leaves the project alone until you choose **Use the files**. Editors that read [JSON Schema](https://json-schema.org) complete and check both files from the `#:schema` line at their top.
 
 ```sh
 bunx schelf check   # validates both files and previews the page

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import ArrowLeft from "@lucide/svelte/icons/arrow-left"
   import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right"
   import Upload from "@lucide/svelte/icons/upload"
   import type { AppSettings } from "@schelf/protocol"
-  import type { Snippet } from "svelte"
+  import { type Snippet, untrack } from "svelte"
   import { endpoints } from "#lib/dashboard/api/endpoints.ts"
   import { resource } from "#lib/dashboard/api/resource.svelte.ts"
   import { session } from "#lib/dashboard/api/session.svelte.ts"
@@ -22,11 +23,11 @@
 
   $effect(() => {
     const owner = settings.data?.app.publisher
-    if (owner) void session.use(owner)
+    if (owner) untrack(() => session.use(owner))
   })
 
   const base = $derived(`/dashboard/apps/${id}`)
-  const OVERVIEW_PAGES = ["/releases", "/upload"]
+  const uploading = $derived(page.url.pathname === `${base}/upload`)
   const tabs = $derived(
     settings.data
       ? projectTabs(settings.data.app.kind).map((tab) => {
@@ -34,7 +35,7 @@
           const rest = page.url.pathname.slice(base.length)
           const active = tab.path
             ? page.url.pathname === href || page.url.pathname.startsWith(`${href}/`)
-            : rest === "" || OVERVIEW_PAGES.some((path) => rest.startsWith(path))
+            : rest === "" || rest.startsWith("/releases")
           return { href, label: tab.label, active }
         })
       : [],
@@ -48,6 +49,9 @@
 {:else if !app}
   <div class="flex items-center gap-5"><div class="placeholder size-16 rounded-[22%]"></div><div class="placeholder h-8 w-48"></div></div>
   <div class="mt-10"><Loading /></div>
+{:else if uploading}
+  <a href={base} class="inline-flex items-center gap-1.5 text-[15px] text-ink-soft transition-colors hover:text-ink"><ArrowLeft class="size-4" />{app.name}</a>
+  <div class="mx-auto mt-8 max-w-2xl">{@render children()}</div>
 {:else}
   <header class="flex flex-col gap-5 sm:flex-row sm:items-center">
     <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">

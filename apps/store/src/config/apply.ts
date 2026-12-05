@@ -86,10 +86,25 @@ async function askToBeListed(
   }
 }
 
+function ignoredFiles(app: AppRow): ApplyResponse {
+  return {
+    app: app.id,
+    applied: false,
+    changes: [],
+    missing_media: [],
+    review: [],
+    notes: [
+      "The project is managed in the dashboard, so its files were left alone. Turn on Managed in files in its settings to use them.",
+    ],
+    request: null,
+  }
+}
+
 export async function applyFiles(request: Request, body: Body): Promise<ApplyResponse> {
   const { manifest, listing, folder, listingPath } = readFiles(body)
   const app = await appForFiles(manifest)
   const caller = await callerOf(request, app)
+  if (app.filesIgnored) return ignoredFiles(app)
   const issues: ConfigIssue[] = []
   const missing = new Set<string>()
   const desired = listing

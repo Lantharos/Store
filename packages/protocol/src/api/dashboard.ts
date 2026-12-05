@@ -117,6 +117,8 @@ export const updateHosting = z.object({
 })
 export type UpdateHosting = z.infer<typeof updateHosting>
 
+export const setFilesIgnored = z.object({ ignored: z.boolean() })
+
 export const setProjectDomain = z.object({ domain: customDomain.nullable() })
 
 export const listingRequest = z.object({ note: z.string().trim().max(1000).default("") })
@@ -324,7 +326,7 @@ export interface AppSettings {
   channels: Channel[]
   switches: UpdaterSwitch[]
   listing: Record<string, z.infer<typeof listingText>>
-  config: ConfigFiles
+  config: ConfigFiles & { ignored: boolean }
   meta: ListingMeta
   screenshots: DashboardScreenshot[]
   trusted_publishers: TrustedPublisher[]

@@ -8,11 +8,9 @@
   import { api } from "../api/client.ts"
   import { endpoints } from "../api/endpoints.ts"
   import { session } from "../api/session.svelte.ts"
-  import { schelfFile } from "./files.ts"
 
   let { settings = $bindable() }: { settings: AppSettings } = $props()
   const domain = $derived(settings.app.domain)
-  const file = $derived(schelfFile(settings) ?? "schelf.toml")
   const checking = new Task()
 
   const STATUS = {
@@ -30,9 +28,7 @@
 
 {#if domain}
   <Group title="Custom domain" rows>
-    <Row title={domain.domain} description={domain.waiting ?? STATUS[domain.status]}>
-      <span class="font-mono text-[12px] text-ink-muted">{file} · domain</span>
-    </Row>
+    <Row title={domain.domain} description={domain.waiting ?? STATUS[domain.status]} />
     {#if domain.status === "proving" || domain.status === "connecting"}
       {#each domain.records as record (record.type)}
         <Row title="{record.type} {record.name}">
@@ -41,7 +37,7 @@
         </Row>
       {/each}
       {#if session.can("apps")}
-        <Row title="Checked {domain.checked_at ? ago(domain.checked_at) : 'never'}" description="Schelf looks again every hour.">
+        <Row title="Checked {domain.checked_at ? ago(domain.checked_at) : 'never'}" description="Checked again every hour">
           <button type="button" class="button button-sm button-quiet" disabled={checking.busy} onclick={check}>Check now</button>
         </Row>
       {/if}

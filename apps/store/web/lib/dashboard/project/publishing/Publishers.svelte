@@ -47,7 +47,7 @@
   <div class="flex flex-wrap items-end justify-between gap-4 px-1">
     <div>
       <h2 class="font-semibold">Trusted publishers</h2>
-      <p class="mt-0.5 max-w-xl text-[13px] leading-relaxed text-ink-muted">Workflows allowed to publish releases of this app. Nothing else can. <a href="/docs/trusted-publishing" class="link">How it works</a></p>
+      <p class="mt-0.5 text-[13px] text-ink-muted">The only workflows that can publish it. <a href="/docs/trusted-publishing" class="link">How it works</a></p>
     </div>
     {#if session.can("apps")}<button type="button" class="button button-sm button-quiet" onclick={() => ((form = blank()), (save.error = null), (adding = true))}>Add a publisher</button>{/if}
   </div>
@@ -63,7 +63,7 @@
         {#if session.can("apps")}<button type="button" class="button button-sm button-danger" onclick={() => ((removing = publisher), (removeOpen = true))}>Remove</button>{/if}
       </li>
     {:else}
-      <li class="px-5 py-5 text-[15px] text-ink-muted">No workflow can publish this app yet. Add one, or run <span class="font-mono text-[13px]">bunx schelf init</span> in the repository.</li>
+      <li class="px-5 py-5 text-[15px] text-ink-muted">No workflow can publish it yet.</li>
     {/each}
   </ul>
 </section>

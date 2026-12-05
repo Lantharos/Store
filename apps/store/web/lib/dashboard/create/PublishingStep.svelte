@@ -10,7 +10,6 @@
   let { draft }: { draft: Draft } = $props()
   const fields = $derived(draft.fields)
   const kind = $derived(draft.kind!)
-  const listed = $derived(kind.store !== undefined && fields.visibility === "listed")
   let more = $state(false)
 </script>
 
@@ -22,24 +21,20 @@
       {
         value: "github",
         title: "From GitHub Actions",
-        text: listed
-          ? "Publish a GitHub release and your workflow builds it and sends it to Schelf, with proof of where it was built."
-          : "Publish a GitHub release and your workflow sends it to Schelf. It goes out as soon as the checks pass.",
+        text: "Publishing a GitHub release sends it to Schelf",
         icon: GitHubMark,
       },
       {
         value: "hand",
         title: kind.uploads ? "Upload it yourself" : "From your computer",
-        text: kind.uploads
-          ? "Built somewhere else? Upload the files here, or send them with schelf publish. A person reviews every upload."
-          : "Send each release with schelf publish and a token. A person reviews every release sent this way.",
+        text: kind.uploads ? "Upload the files here or with schelf publish" : "Send each release with schelf publish",
         icon: kind.uploads ? Upload : Terminal,
       },
     ]}
   />
 
   {#if fields.publishing === "github"}
-    <Field label="GitHub repository" hint="owner/name. Private repositories work too.">
+    <Field label="GitHub repository" hint="owner/name">
       <input class="field" bind:value={fields.repository} placeholder="lantharos/raffi" autocomplete="off" spellcheck="false" />
     </Field>
     <div>
@@ -49,10 +44,10 @@
       </button>
       {#if more}
         <div class="mt-4 space-y-6">
-          <Field label="Workflow file" hint="Only this workflow can publish. You can trust others later.">
+          <Field label="Workflow file">
             <input class="field font-mono text-[14px]" bind:value={fields.workflow} spellcheck="false" />
           </Field>
-          <Field label="Environment" note="Optional" hint="Only jobs in this GitHub environment can publish, so you can require a click before each release.">
+          <Field label="Environment" note="Optional">
             <input class="field" bind:value={fields.environment} placeholder="release" spellcheck="false" />
           </Field>
         </div>

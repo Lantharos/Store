@@ -14,8 +14,8 @@
   let {
     appId,
     screenshots = $bindable(),
-    file,
-  }: { appId: string; screenshots: DashboardScreenshot[]; file: string | null } = $props()
+    locked,
+  }: { appId: string; screenshots: DashboardScreenshot[]; locked: boolean } = $props()
 
   interface Pending {
     id: string
@@ -146,13 +146,13 @@
   aria-label="Screenshots"
   ondragover={(event) => {
     event.preventDefault()
-    over = !file
+    over = !locked
   }}
   ondragleave={() => (over = false)}
   ondrop={(event) => {
     event.preventDefault()
     over = false
-    if (!file && event.dataTransfer) add(event.dataTransfer.files)
+    if (!locked && event.dataTransfer) add(event.dataTransfer.files)
   }}
   class="rounded-2xl transition-shadow {over ? 'shadow-[0_0_0_2px_var(--accent)]' : ''}"
 >
@@ -164,7 +164,7 @@
         class="group relative overflow-hidden rounded-xl bg-well transition-[box-shadow,scale] {dragging === shot.id ? 'z-10 scale-[1.03] shadow-float' : ''}"
       >
         <img src={shot.url} alt={shot.caption ?? `Screenshot ${index + 1}`} class="pointer-events-none aspect-[16/10] w-full object-cover" draggable="false" />
-        {#if !file}
+        {#if !locked}
         <div class="absolute inset-x-0 top-0 flex items-start justify-between p-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
           <button
             type="button"
@@ -189,7 +189,7 @@
         <span class="flex items-center gap-2"><LoaderCircle class="size-4 animate-spin" />Uploading</span>
       </li>
     {/each}
-    {#if !file}
+    {#if !locked}
     <li>
       <FilePicker
         accept="image/png,image/jpeg,image/webp"
@@ -202,9 +202,7 @@
     </li>
     {/if}
   </ul>
-  {#if file}
-    <p class="mt-2 font-mono text-[12px] text-ink-muted">{file} · screenshots</p>
-  {:else}
-    <p class="mt-2 text-[13px] text-ink-muted">Drag to reorder, or drop images here. PNG, JPEG or WebP, up to 8 MB. Two or more look best.</p>
+  {#if !locked}
+    <p class="mt-2 text-[13px] text-ink-muted">Drag to reorder. PNG, JPEG or WebP up to 8 MB.</p>
   {/if}
 </div>

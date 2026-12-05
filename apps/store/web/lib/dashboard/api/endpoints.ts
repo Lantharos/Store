@@ -68,4 +68,5 @@ export const endpoints = {
   promote: (id: string, release: string) => `${app(id)}/releases/${encodeURIComponent(release)}/promote`,
   uploads: (id: string) => `${app(id)}/uploads`,
   restore: (id: string) => `${app(id)}/restore`,
+  files: (id: string) => `${app(id)}/files`,
 }

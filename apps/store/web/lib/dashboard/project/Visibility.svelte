@@ -25,32 +25,24 @@
   <Row
     title={app.visibility === "listed" ? "Listed" : app.listing_requested ? "Waiting to be listed" : "Unlisted"}
     description={app.visibility === "listed"
-      ? "In the store, in search and in Schelf on Luft. A person reviews every release."
+      ? "In the store and in search"
       : app.listing_requested
-        ? "A reviewer is looking at the project and its latest release. You'll get an email when they decide."
-        : onlyParts
-          ? "It hosts the downloads of its parts and isn't listed. Releases from GitHub go out once Schelf's checks pass."
-          : "Only people with the link find it. Releases from GitHub go out once Schelf's checks pass."}
+        ? "You'll get an email when a reviewer decides"
+        : "Only people with the link find it"}
   >
-    {#if file}
-      <span class="font-mono text-[12px] text-ink-muted">{file} · listed</span>
-    {:else if app.visibility === "unlisted" && !app.listing_requested && !onlyParts && session.can("apps")}
+    {#if !file && app.visibility === "unlisted" && !app.listing_requested && !onlyParts && session.can("apps")}
       <button type="button" class="button button-sm button-quiet" onclick={() => (asking = true)}>Ask to be listed</button>
     {/if}
   </Row>
   {#if app.visibility === "unlisted"}
-    <Row title="Show the page in search engines" description="Off, the page asks them to leave it out.">
-      {#if file}
-        <span class="text-[15px] text-ink-soft">{app.page_indexed ? "On" : "Off"}<span class="ml-2 font-mono text-[12px] text-ink-muted">{file} · indexed</span></span>
-      {:else}
-        <Switch label="Show the page in search engines" checked={app.page_indexed} onchange={async (page_indexed) => (settings = await saveHosting(settings, { page_indexed }))} />
-      {/if}
+    <Row title="Show the page in search engines">
+      <Switch label="Show the page in search engines" checked={app.page_indexed} disabled={!!file} onchange={async (page_indexed) => (settings = await saveHosting(settings, { page_indexed }))} />
     </Row>
   {/if}
 </Group>
 
 <Confirm bind:open={asking} title="Ask to list {app.name}?" confirm="Ask to be listed" onconfirm={askToList}>
   <p class="text-[15px] leading-relaxed text-ink-soft">
-    A person reviews the project and its latest release. Once it's listed, it shows up in the store, in search and in Schelf on Luft, and every release is reviewed before it goes out. Its links and updates keep working the whole time.
+    A person reviews the project and its latest release. Once listed, every release is reviewed before it goes out. Links and updates keep working throughout.
   </p>
 </Confirm>

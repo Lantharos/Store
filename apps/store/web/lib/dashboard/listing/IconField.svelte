@@ -12,8 +12,8 @@
     appId,
     icon = $bindable(),
     name,
-    file,
-  }: { appId: string; icon: string | null; name: string; file: string | null } = $props()
+    locked,
+  }: { appId: string; icon: string | null; name: string; locked: boolean } = $props()
   const uploading = new Task()
 
   async function upload(files: File[]) {
@@ -34,12 +34,10 @@
     <AppIcon src={icon} name={name || "?"} class="size-20 text-2xl" />
     {#if uploading.busy}<span class="absolute inset-0 grid place-items-center rounded-[22%] bg-raised/70"><LoaderCircle class="size-5 animate-spin" /></span>{/if}
   </div>
-  {#if file}
-    <p class="font-mono text-[12px] text-ink-muted">{file} · icon</p>
-  {:else}
+  {#if !locked}
     <div>
       <FilePicker class="button button-sm button-quiet" accept="image/svg+xml,image/png" disabled={uploading.busy} onpick={upload}>Replace icon</FilePicker>
-      <p class="mt-1.5 text-[13px] text-ink-muted">A square SVG, or a square PNG of at least 512 pixels.</p>
+      <p class="mt-1.5 text-[13px] text-ink-muted">Square SVG, or PNG from 512 px</p>
     </div>
   {/if}
 </div>

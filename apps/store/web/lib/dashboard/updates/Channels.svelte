@@ -58,28 +58,23 @@
     })
 </script>
 
-<Group
-  title="Channels"
-  description="A release goes to stable, or to the channel its version names, like 2.0.0-beta.1. To move a shipped release to another channel, open it and choose Promote."
-  rows
->
+<Group title="Channels" description="Versions like 2.0.0-beta.1 go to beta, the rest to stable" rows>
   {#each settings.channels as channel (channel.name)}
     <Row title={channel.name} description={describe(channel)}>
       {#if file}
-        <span class="text-[15px] text-ink-soft">
-          {channel.gradual ? "Step by step" : "Everyone at once"}{#if channel.name !== "stable"}, {channel.keep === null ? "keeps every release" : `keeps the last ${channel.keep}`}{/if}
-          <span class="ml-2 font-mono text-[12px] text-ink-muted">{file} · channels.{channel.name}</span>
-        </span>
-      {:else if !channel.ended_into}
-        <label class="flex items-center gap-3 text-[15px] text-ink-soft">
-          Step by step
-          <Switch label="Roll out {channel.name} releases step by step" checked={channel.gradual} onchange={(gradual) => change(channel.name, { gradual })} />
-        </label>
-      {/if}
-      {#if channel.name !== "stable" && !file}
-        <div class="w-56">
-          <Select label="How many {channel.name} releases to keep" value={channel.keep === null ? "all" : String(channel.keep)} options={KEEP} onchange={(value) => change(channel.name, { keep: value === "all" ? null : Number(value) })} />
-        </div>
+        <span class="text-[15px] text-ink-soft">{channel.gradual ? "Step by step" : "Everyone at once"}{#if channel.name !== "stable"}, {channel.keep === null ? "keeps all" : `keeps ${channel.keep}`}{/if}</span>
+      {:else}
+        {#if !channel.ended_into}
+          <label class="flex items-center gap-3 text-[15px] text-ink-soft">
+            Step by step
+            <Switch label="Roll out {channel.name} releases step by step" checked={channel.gradual} onchange={(gradual) => change(channel.name, { gradual })} />
+          </label>
+        {/if}
+        {#if channel.name !== "stable"}
+          <div class="w-56">
+            <Select label="How many {channel.name} releases to keep" value={channel.keep === null ? "all" : String(channel.keep)} options={KEEP} onchange={(value) => change(channel.name, { keep: value === "all" ? null : Number(value) })} />
+          </div>
+        {/if}
       {/if}
       {#snippet below()}
         {#if channel.invite_only && session.can("apps")}
