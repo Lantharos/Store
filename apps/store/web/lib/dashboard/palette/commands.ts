@@ -7,6 +7,7 @@ import LayoutDashboard from "@lucide/svelte/icons/layout-dashboard"
 import Moon from "@lucide/svelte/icons/moon"
 import Plus from "@lucide/svelte/icons/plus"
 import RefreshCw from "@lucide/svelte/icons/refresh-cw"
+import Rocket from "@lucide/svelte/icons/rocket"
 import Settings from "@lucide/svelte/icons/settings"
 import Share2 from "@lucide/svelte/icons/share-2"
 import ShoppingBag from "@lucide/svelte/icons/shopping-bag"
@@ -32,7 +33,7 @@ export interface Command {
 }
 
 const TAB_ICONS: Record<string, Component> = {
-  Overview: LayoutDashboard,
+  Releases: Rocket,
   Share: Share2,
   Updates: RefreshCw,
   Listing: FileText,

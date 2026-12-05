@@ -7,7 +7,7 @@ export interface ProjectTab {
 
 export function projectTabs(kind: Kind, listingDeclared: boolean): ProjectTab[] {
   return [
-    { label: "Overview", path: "" },
+    { label: "Releases", path: "" },
     ...(kind === "extension"
       ? []
       : [
