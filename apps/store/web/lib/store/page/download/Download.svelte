@@ -22,6 +22,7 @@
     inSchelf = true,
     downloads,
     version,
+    channel,
   }: {
     id: string
     extension?: boolean
@@ -32,6 +33,7 @@
     panel: string
     downloads: string | null
     version: string
+    channel: string
   } = $props()
 
   let refined = $state<System | null>(null)
@@ -57,7 +59,7 @@
     <a href={schelfLink(id)} class="button button-lg button-primary">Open in Schelf</a>
     <p class="max-w-64 text-[13px] leading-relaxed text-ink-muted sm:text-right">Extensions are for Luft. Open this page on Luft to add it.</p>
   {:else if chosen}
-    <a href={downloadHref(chosen, downloads, version)} download class="button button-lg button-primary">
+    <a href={downloadHref(chosen, downloads, version, channel)} download class="button button-lg button-primary">
       <Download class="size-[18px]" strokeWidth={2.2} />
       Download for {name}
     </a>

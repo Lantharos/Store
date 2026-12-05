@@ -66,7 +66,7 @@ export function catalogEntry(record: CatalogRecord): CatalogEntry {
   const english = englishListing(record)
   const plan = partPlan(record.app)
   const platforms: Partial<Record<Platform, PlatformRelease>> = {}
-  for (const { release, artifacts } of record.stable) {
+  for (const { release, artifacts } of record.offered) {
     for (const artifact of artifacts.filter((file) => offeredIn(plan, file))) {
       const target = artifact.platform as Platform
       platforms[target] ??= {
@@ -87,7 +87,7 @@ export function catalogEntry(record: CatalogRecord): CatalogEntry {
     categories: record.meta?.categories ?? [],
     publisher: record.publisher,
     platforms,
-    access: accessFor(record.stable[0]?.release),
+    access: accessFor(record.offered[0]?.release),
     updated: record.updated.toISOString(),
     installs_30d: record.installs30d,
   }

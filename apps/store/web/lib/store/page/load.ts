@@ -22,23 +22,27 @@ export function storePage(found: AppPage, path: string) {
     }
   if (found.status === "delisted") error(404, "This app isn't listed on Schelf any more.")
   const { app } = found
-  const stable = app.releases.filter((release) => release.channel === STABLE)
-  const shown = stable[0] ?? app.releases[0]
+  const newestPerChannel = app.releases
+    .filter((release, index, all) => all.findIndex((other) => other.channel === release.channel) === index)
+    .toSorted((left, right) => Number(right.channel === STABLE) - Number(left.channel === STABLE))
+  const history = app.releases.filter(
+    (release) => release.channel === (newestPerChannel[0]?.channel ?? STABLE),
+  )
   const description = app.listing.en!.description
   return {
     view: "store" as const,
-    app: { ...app, releases: shown ? [withoutNotes(shown)] : [] } satisfies ShownApp,
+    app: { ...app, releases: newestPerChannel.map(withoutNotes) } satisfies ShownApp,
     installs: found.installs,
     project: found.project,
     hasApp: found.has_app,
     parts: found.parts,
     inviteOnly: found.invite_only,
     tools: found.tools,
-    extensionAccess: stable[0]?.extension ? extensionGrants(stable[0].extension) : null,
+    extensionAccess: newestPerChannel[0]?.extension ? extensionGrants(newestPerChannel[0].extension) : null,
     path,
     blurb: firstParagraph(description).slice(0, 200),
     description: renderUserMarkdown(description),
-    releases: stable.slice(0, HISTORY).map((release) => ({
+    releases: history.slice(0, HISTORY).map((release) => ({
       version: release.version,
       published: release.published,
       notes: renderUserMarkdown(release.notes),

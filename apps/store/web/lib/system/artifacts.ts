@@ -4,8 +4,11 @@ import {
   linkTarget,
   type Platform,
   pickFile,
+  STABLE,
   type System,
 } from "@schelf/protocol"
+
+export const channelName = (channel: string) => channel.charAt(0).toUpperCase() + channel.slice(1)
 
 export const PLATFORM_NAMES: Record<Platform, string> = {
   "windows-x86_64": "Windows",
@@ -93,7 +96,8 @@ export function downloadHref(
   file: { url: string; platform: Platform; kind: ArtifactKind; part?: string | null; version?: string },
   root: string | null,
   version: string,
+  channel = STABLE,
 ) {
   if (!root) return file.url
-  return `${root}/v/${file.version ?? version}/${file.part ? `${file.part}/` : ""}${file.platform}/${file.kind}`
+  return `${root}${channel === STABLE ? "" : `/@${channel}`}/v/${file.version ?? version}/${file.part ? `${file.part}/` : ""}${file.platform}/${file.kind}`
 }

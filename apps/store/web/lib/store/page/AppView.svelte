@@ -3,7 +3,8 @@
   import Flag from "@lucide/svelte/icons/flag"
   import type { Installs, ProjectFile, ProjectSummary, ProjectTool, System } from "@schelf/protocol"
   import { date } from "../../format.ts"
-  import { pickArtifact } from "../../system/artifacts.ts"
+  import { channelName, pickArtifact } from "../../system/artifacts.ts"
+  import Segmented from "../../ui/fields/Segmented.svelte"
   import AppIcon from "../apps/AppIcon.svelte"
   import ExtensionArt from "../apps/ExtensionArt.svelte"
   import { categoryHref, categoryLabel, primaryCategory } from "../categories.ts"
@@ -48,8 +49,11 @@
 
   const panel = $props.id()
   const listing = $derived(app.listing.en!)
-  const latest = $derived(app.releases.find((release) => release.channel === "stable"))
-  const testing = $derived(latest ? undefined : app.releases[0])
+  let picked = $state<string | null>(null)
+  const latest = $derived(app.releases.find((release) => release.channel === picked) ?? app.releases[0])
+  const channels = $derived(
+    app.releases.map((release) => ({ value: release.channel, label: channelName(release.channel) })),
+  )
   const hosted = $derived(app.format === "files")
   const note = $derived(
     latest?.provenance.origin === "github-actions"
@@ -90,9 +94,16 @@
     {#if latest && !hasApp}
       <p class="text-[15px] text-ink-soft sm:text-right">{latest.version} · {date(latest.published)}</p>
     {:else if latest}
-      <Download
+      <div class="flex flex-col gap-3 sm:items-end">
+        {#if channels.length > 1}
+          <Segmented label="Channel" size="sm" options={channels} value={latest.channel} onchange={(channel) => (picked = channel)} />
+        {:else if latest.channel !== "stable"}
+          <p class="text-[13px] text-ink-muted sm:text-right">{channelName(latest.channel)} only</p>
+        {/if}
+        <Download
         downloads={project.downloads}
         version={latest.version}
+        channel={latest.channel}
         id={app.id}
         {extension}
         {artifacts}
@@ -100,14 +111,10 @@
         {panel}
         inSchelf={project.listed && !hosted}
         bind:others
-      />
-    {:else}
-      <div class="sm:text-right">
-        <p class="font-medium">Coming soon</p>
-        <p class="mt-1 text-[13px] text-ink-muted">
-          {testing ? `${testing.version} is being tested on the ${testing.channel} channel.` : "The first release isn't out yet."}
-        </p>
+        />
       </div>
+    {:else}
+      <p class="font-medium sm:text-right">Coming soon</p>
     {/if}
   </header>
 
@@ -116,7 +123,7 @@
   {/if}
 
   {#if latest && !extension}
-    <OtherSystems {artifacts} {parts} downloads={project.downloads} version={latest.version} open={others || unavailable} id={panel} {note} />
+    <OtherSystems {artifacts} {parts} downloads={project.downloads} version={latest.version} channel={latest.channel} open={others || unavailable} id={panel} {note} />
   {/if}
 
   {#if inviteOnly.length}

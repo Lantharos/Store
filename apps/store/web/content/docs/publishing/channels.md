@@ -27,6 +27,8 @@ keep = 10
 
 Download links and feeds follow stable unless you name a channel: `/lantharos/raffi/@beta/latest/windows`, `/@nightly/tauri.json`, or `channel: beta` in electron-updater, which reads `beta.yml`. Sabine apps follow the channel set in `Sabine.toml`. The Schelf app installs stable releases unless someone picks another channel on the app's page.
 
+On the store page people can pick any channel that isn't invite-only. An app with nothing on stable yet offers its newest channel, so a nightly-only app can be downloaded and installed like any other.
+
 ## Promoting
 
 When a beta is ready, open it in the dashboard and choose **Promote** with the channel, or run `schelf release promote 2.0.0-beta.3 stable`. The same files go to that channel as a new release, without uploading them again, and the channel's review rules apply. A promoted release keeps its checks.

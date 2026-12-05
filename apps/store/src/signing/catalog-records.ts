@@ -22,7 +22,8 @@ export interface CatalogRecord
   extends Pick<AppRecord, "app" | "publisher" | "listing" | "meta" | "installs30d"> {
   art: string | null
   updated: Date
-  stable: { release: CatalogRelease; artifacts: CatalogArtifact[] }[]
+  /** Stable's releases, or the newest open channel's when nothing is out on stable. */
+  offered: { release: CatalogRelease; artifacts: CatalogArtifact[] }[]
 }
 
 const shipped = inArray(schema.release.status, [...SHIPPED_STATUSES])
@@ -45,7 +46,7 @@ function newestShipped(ids: string[]) {
     .groupBy(schema.release.appId)
 }
 
-function stableReleases(ids: string[]) {
+function shippedReleases(ids: string[]) {
   return db
     .select({
       id: schema.release.id,
@@ -60,17 +61,17 @@ function stableReleases(ids: string[]) {
       bridge: schema.release.bridge,
     })
     .from(schema.release)
-    .where(and(among(schema.release.appId, ids), eq(schema.release.channel, STABLE), shipped))
+    .where(and(among(schema.release.appId, ids), shipped))
     .orderBy(desc(schema.release.approvedAt))
 }
 
-/** What the catalog shows of each app: its English listing and what's out on stable. */
+/** What the catalog shows of each app: its English listing and what's out on stable, or on its newest open channel. */
 export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> {
   if (apps.length === 0) return []
   const ids = apps.map((app) => app.id)
   const extensions = apps.filter((app) => app.kind === "extension").map((app) => app.id)
   const publisherIds = [...new Set(apps.map((app) => app.publisherId))]
-  const [publishers, listings, metas, shots, releases, newest, invitedStable, blocked, installs] =
+  const [publishers, listings, metas, shots, releases, newest, inviteOnly, blocked, installs] =
     await Promise.all([
       db.select().from(schema.publisher).where(among(schema.publisher.id, publisherIds)),
       db
@@ -85,28 +86,27 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
             .where(among(schema.screenshot.appId, extensions))
             .orderBy(desc(schema.screenshot.position))
         : [],
-      stableReleases(ids),
+      shippedReleases(ids),
       newestShipped(ids),
       db
-        .select({ appId: schema.channel.appId })
+        .select({ appId: schema.channel.appId, name: schema.channel.name })
         .from(schema.channel)
-        .where(
-          and(
-            among(schema.channel.appId, ids),
-            eq(schema.channel.name, STABLE),
-            eq(schema.channel.inviteOnly, true),
-          ),
-        ),
+        .where(and(among(schema.channel.appId, ids), eq(schema.channel.inviteOnly, true))),
       blockedReleaseIds(ids),
       installsSince(ids, 30),
     ])
-  const closed = new Set([...blocked.apps, ...invitedStable.map((row) => row.appId)])
-  const kept = [
-    ...groupBy(
-      releases.filter((release) => !closed.has(release.appId) && !blocked.releases.has(release.id)),
-      (release) => release.appId,
-    ).values(),
-  ].flatMap((list) => listedPerChannel(list).filter((release) => !release.bridge))
+  const invited = new Set(inviteOnly.map((row) => `${row.appId} ${row.name}`))
+  const open = releases.filter(
+    (release) =>
+      !blocked.apps.has(release.appId) &&
+      !blocked.releases.has(release.id) &&
+      !release.bridge &&
+      !invited.has(`${release.appId} ${release.channel}`),
+  )
+  const kept = [...groupBy(open, (release) => release.appId).values()].flatMap((list) => {
+    const channel = list.some((release) => release.channel === STABLE) ? STABLE : list[0]!.channel
+    return listedPerChannel(list.filter((release) => release.channel === channel))
+  })
   const artifacts = groupBy(
     kept.length
       ? await db
@@ -135,7 +135,7 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
   const metaByApp = new Map(metas.map((meta) => [meta.appId, meta]))
   const artByApp = new Map(shots.map((shot) => [shot.appId, shot.key]))
   const newestByApp = new Map(newest.map((row) => [row.appId, row.approvedAt]))
-  const stableByApp = groupBy(kept, (release) => release.appId)
+  const offeredByApp = groupBy(kept, (release) => release.appId)
   return apps.map((app) => {
     const publisher = publisherById.get(app.publisherId)!
     return {
@@ -145,7 +145,7 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
       meta: metaByApp.get(app.id) ?? null,
       art: artByApp.get(app.id) ?? null,
       updated: (!blocked.apps.has(app.id) && newestByApp.get(app.id)) || app.createdAt,
-      stable: (stableByApp.get(app.id) ?? []).map((release) => ({
+      offered: (offeredByApp.get(app.id) ?? []).map((release) => ({
         release,
         artifacts: artifacts.get(release.id) ?? [],
       })),
