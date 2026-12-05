@@ -4,7 +4,7 @@ import { Hono } from "hono"
 import type { SignedInVars } from "../../auth/session.ts"
 import { refuseIfListingInFiles, refuseIfSetInFiles } from "../../config/managed.ts"
 import { db, schema } from "../../db/client.ts"
-import { refuseClosedSourceListing } from "../../hosting/listing.ts"
+import { refuseUnlistableChange } from "../../hosting/listing.ts"
 import { fail, readBody } from "../../lib/http.ts"
 import { appAccess } from "../../publishers/access.ts"
 import { resignApp } from "../../signing/queue.ts"
@@ -70,7 +70,10 @@ listingRoutes.patch("/:id/meta", async (c) => {
   }
   if (Object.keys(appChanges).length) {
     refuseIfSetInFiles(app)
-    if (input.distribution) await refuseClosedSourceListing(app, input.distribution)
+    await refuseUnlistableChange(app, {
+      distribution: input.distribution ?? app.distribution,
+      licence: input.licence === undefined ? app.licence : input.licence,
+    })
     await db.update(schema.app).set(appChanges).where(eq(schema.app.id, app.id))
   }
   await listingChanged(app)

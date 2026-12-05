@@ -42,6 +42,7 @@ export const app = sqliteTable(
     repository: text("repository"),
     repositoryId: text("repository_id"),
     licence: text("licence"),
+    repositoryLicence: text("repository_licence"),
     distribution: text("distribution", { enum: ["open", "proprietary"] })
       .notNull()
       .default("open"),

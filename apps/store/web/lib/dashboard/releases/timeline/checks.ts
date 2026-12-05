@@ -36,7 +36,7 @@ export const CHECK_FIXES: Partial<Record<CheckName, { text: string; href?: strin
     text: "Something in your files matched a known threat. Check your dependencies and build machine, then write to us.",
   },
   licence: {
-    text: "Use an OSI-approved or FSF-free licence, or drop the LICENSE file to ship it as closed source.",
+    text: "Declare an OSI licence in schelf.toml that matches the LICENSE file in your repository.",
     href: "/docs/review-guidelines",
     link: "What's accepted",
   },

@@ -102,7 +102,7 @@ export const createApp = newProjectBase.extend({
   id: appId,
   kind,
   format: format.exclude(["files"]),
-  visibility: visibility.default("listed"),
+  visibility: visibility.default("unlisted"),
 })
 
 export const createProject = newProjectBase.extend({

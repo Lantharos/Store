@@ -25,7 +25,7 @@ Whenever a check flags something, a person looks first, whatever the channel. A 
 - **Its privacy declaration.** What `[privacy]` in `schelf.toml` says about usage data, ads and AI features is what the app does.
 - **The change since last time.** For open-source apps, reviewers read the source diff since your last approved release.
 - **Where it was built.** Every file is traced to the workflow run that built it.
-- **The licence.** An OSI-approved or FSF-free licence, and bundled code whose licences allow it. An app with no licence is treated as closed source.
+- **The licence.** An OSI-approved or FSF-free licence, and bundled code whose licences allow it. An app with no licence is treated as closed source. Until a publisher is verified, a listed app needs an OSI-approved `licence` in `schelf.toml` that matches its LICENSE file.
 
 ## What gets sent back
 

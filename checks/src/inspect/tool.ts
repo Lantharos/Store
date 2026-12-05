@@ -31,13 +31,27 @@ const WINDOWS_SYSTEM = new Set([
   "ws2_32.dll",
 ])
 
+const LINUX_SYSTEM = new Set([
+  "ld-linux-aarch64.so.1",
+  "ld-linux-x86-64.so.2",
+  "libc.so.6",
+  "libdl.so.2",
+  "libgcc_s.so.1",
+  "libm.so.6",
+  "libpthread.so.0",
+  "libresolv.so.2",
+  "librt.so.1",
+  "libstdc++.so.6",
+  "libutil.so.1",
+])
+
 function systemLibrary(kind: string, library: string) {
   if (kind === "macho") return MACOS_SYSTEM.test(library)
   if (kind === "pe") {
     const name = library.toLowerCase()
     return WINDOWS_SYSTEM.has(name) || /^(api|ext)-ms-win-/.test(name)
   }
-  return false
+  return LINUX_SYSTEM.has(library.split("/").at(-1)!)
 }
 
 export interface ToolFacts {

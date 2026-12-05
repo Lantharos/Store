@@ -17,7 +17,7 @@ If nothing has shipped with the old updater yet, that's all: the project simply 
 1. **The first release built with the new framework.** Publish it as usual. The new feed and download links serve it as it [rolls out](/docs/rollouts), like any release.
 2. **A bridge.** One last release built the old way, whose only job is to install the new build and hand over. Publish it with `bridge: true` in the [publish action](/docs/publish-action), `schelf publish --bridge`, or by turning on **This is the bridge** when you upload.
 
-The old feed keeps working during the move. Once the bridge is out, it only ever offers the bridge: a copy still on the old framework updates to the bridge, the bridge installs the new build, and that copy follows the new feed from then on. Download links never serve the bridge.
+The old feed keeps working during the move. Once the bridge is out, it only ever offers the bridge: a copy still on the old framework updates to the bridge, the bridge installs the new build, and that copy follows the new feed from then on. Download links never serve the bridge, and a channel's `keep` limit never removes it.
 
 The release history marks where the move happened, and the bridge is labelled as one.
 

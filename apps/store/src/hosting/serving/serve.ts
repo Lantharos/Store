@@ -28,7 +28,7 @@ import { signReleases } from "../../invited/links.ts"
 import { edgeResponse, edgeValue } from "../../lib/edge-cache.ts"
 import { partPlan } from "../../publishing/parts.ts"
 import { latestFiles } from "../files.ts"
-import { feedReleases, linkReleases } from "../releases.ts"
+import { feedReleases, linkReleases, versionReleases } from "../releases.ts"
 import { linkBase, pageUrl } from "./addresses.ts"
 
 const SHORT_CACHE = "public, max-age=60"
@@ -186,7 +186,13 @@ async function answer(asked: Asked) {
   if (first === "latest" && part && file && !extra && isFeed(file) && partNames(offered).has(part))
     return serveFeed(asked, file, part, options)
   if (first === "latest") return serveLatest(request, project, offered, path.slice(1), options)
-  if (first === "v" && second) return serveVersion(releases, path.slice(1), channel, options)
+  if (first === "v" && second)
+    return serveVersion(
+      await sign(await versionReleases(project.id, route, second)),
+      path.slice(1),
+      channel,
+      options,
+    )
   if (first === "latest.json" && !second) {
     const newest = latestRelease(offered, options)
     if (!newest) return notFound("Nothing is out yet")

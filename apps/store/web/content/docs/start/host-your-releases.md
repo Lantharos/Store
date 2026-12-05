@@ -61,7 +61,7 @@ A project starts unlisted.
 
 Releases from GitHub Actions of an unlisted project go out once the checks pass; once it's listed, a person reviews them. [Who reviews what](/docs/review-guidelines#who-reviews-what) has the details.
 
-To list a project, publish a release first, then set `listed = true` in `listing.toml` and run `schelf apply`, or choose **Ask to be listed** in its **Settings**. A person reviews the project and its latest release; until then nothing changes. A closed-source project needs a [verified publisher](/docs/closed-source-apps) to be listed.
+To list a project, publish a release first, then set `listed = true` in `listing.toml` and run `schelf apply`, or choose **Ask to be listed** in its **Settings**. A person reviews the project and its latest release; until then nothing changes. Until your publisher is [verified](/docs/verification), only open-source apps can be listed, and only with an OSI-approved `licence` in `schelf.toml` that matches the LICENSE file in the repository. Without one, an app starts unlisted, asking to list it is refused, and a listed app's releases fail the licence check.
 
 ## Deleting a project
 

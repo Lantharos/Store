@@ -19,7 +19,7 @@ import type { z } from "zod"
 import { approvalRoom, approvalUrl, createApproval } from "../approvals/store.ts"
 import { listingChanged } from "../dashboard/apps/listing.ts"
 import { db, schema } from "../db/client.ts"
-import { listingRefusal, refuseClosedSourceListing, requestListing } from "../hosting/listing.ts"
+import { listingRefusal, refuseUnlistableChange, requestListing } from "../hosting/listing.ts"
 import { fail, failConfig } from "../lib/http.ts"
 import { recordHistory } from "../ops/events.ts"
 import { appOfManifest } from "../publishing/start.ts"
@@ -119,7 +119,7 @@ export async function applyFiles(request: Request, body: Body): Promise<ApplyRes
     : undefined
   if (issues.length) failConfig(issues)
   const project = await desiredProject(manifest, app, caller, body.schelf_toml_path)
-  await refuseClosedSourceListing(app, project.fields.distribution)
+  await refuseUnlistableChange(app, project.fields)
   const fromProject = await projectChanges(app, project)
   refusePeopleOnly(caller, fromProject, project.fields.repositoryId)
   const changes: ConfigChange[] = [...fromProject, ...(desired ? await listingChanges(app, desired) : [])]

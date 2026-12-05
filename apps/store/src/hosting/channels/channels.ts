@@ -99,7 +99,13 @@ function pastTheirLimit() {
       schema.channel,
       and(eq(schema.channel.appId, schema.release.appId), eq(schema.channel.name, schema.release.channel)),
     )
-    .where(and(isNotNull(schema.channel.keep), notInArray(schema.release.status, [...WAITING, "pulled"])))
+    .where(
+      and(
+        isNotNull(schema.channel.keep),
+        eq(schema.release.bridge, false),
+        notInArray(schema.release.status, [...WAITING, "pulled"]),
+      ),
+    )
     .as("ranked")
   return db
     .select({ id: ranked.id, appId: ranked.appId, version: ranked.version })
@@ -107,7 +113,7 @@ function pastTheirLimit() {
     .where(gt(ranked.place, ranked.keep))
 }
 
-/** Removes the oldest releases of every channel past the number it keeps. */
+/** Removes the oldest releases of every channel past the number it keeps, never a bridge, which old copies still need. */
 export async function pruneChannels() {
   const past = await pastTheirLimit()
   if (!past.length) return

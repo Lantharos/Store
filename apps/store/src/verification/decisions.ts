@@ -1,7 +1,7 @@
 import { domainCovers } from "@schelf/protocol"
 import { eq } from "drizzle-orm"
 import { db, schema } from "../db/client.ts"
-import { unlistClosedSource } from "../hosting/listing.ts"
+import { unlistUnverifiable } from "../hosting/listing.ts"
 import { fail } from "../lib/http.ts"
 import { randomId } from "../lib/ids.ts"
 import { recordHistory, tellOps } from "../ops/events.ts"
@@ -117,7 +117,7 @@ export async function revoke(publisherId: string, by: string, reason: string) {
   const publisher = await publisherOf(publisherId)
   await decide(publisherId, "revoke", by, reason)
   await db.update(schema.publisher).set({ verifiedAt: null }).where(eq(schema.publisher.id, publisherId))
-  await unlistClosedSource(publisherId, by)
+  await unlistUnverifiable(publisherId, by)
   await resignPublisher(publisherId)
   notifyVerification(publisherId, "revoked", reason)
   return `${publisher.name} is no longer verified`

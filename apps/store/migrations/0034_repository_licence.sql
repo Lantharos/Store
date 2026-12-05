@@ -1,0 +1,1 @@
+ALTER TABLE `app` ADD `repository_licence` text;

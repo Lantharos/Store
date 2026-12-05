@@ -9,11 +9,12 @@ import {
   paths,
   toolsOf,
 } from "@schelf/protocol"
-import { and, eq, isNull } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 import { z } from "zod"
 import { db, schema } from "../db/client.ts"
 import { GitHubError, github } from "../github/api.ts"
 import { type WorkflowClaims, workflowPath } from "../github/oidc.ts"
+import { releaseRefusal } from "../hosting/listing.ts"
 import { isInvitedKey, signedFileUrl } from "../invited/links.ts"
 import { fail } from "../lib/http.ts"
 import { recordHistory } from "../ops/events.ts"
@@ -88,15 +89,15 @@ export async function acceptChecks(releaseId: string, report: ChecksReport) {
   const release = await db.query.release.findFirst({ where: eq(schema.release.id, releaseId) })
   if (!release) fail(404, "That release doesn't exist")
   if (release.status !== "checking") fail(409, "This release isn't waiting for checks")
-  await saveChecks(release, report.checks)
-  await recordFoundLicence(release.appId, report.checks)
+  const checks = await applyListingRule(release.appId, report.checks)
+  await saveChecks(release, checks)
   if (Object.keys(report.facts).length)
     await env.BUCKET.put(paths.check(release.appId, release.version, "facts"), JSON.stringify(report.facts), {
       httpMetadata: { contentType: "application/json" },
     })
-  if (report.checks.some((check) => check.status === "failed")) {
+  if (checks.some((check) => check.status === "failed")) {
     await db.update(schema.release).set({ status: "failed" }).where(eq(schema.release.id, release.id))
-    recordHistory("release", release.id, failedChecks(report.checks))
+    recordHistory("release", release.id, failedChecks(checks))
     await notifyPublisher(release.id, "failed")
     return "failed" as const
   }
@@ -109,14 +110,19 @@ const licenceDetail = z.object({
   detected: z.array(z.object({ licence: z.string() })),
 })
 
-async function recordFoundLicence(appId: string, checks: CheckResult[]) {
-  const detail = licenceDetail.safeParse(checks.find((check) => check.name === "licence")?.detail)
-  const licence = detail.success ? (detail.data.declared ?? detail.data.detected[0]?.licence) : undefined
-  if (!licence) return
-  await db
+async function applyListingRule(appId: string, checks: CheckResult[]) {
+  const licence = licenceDetail.safeParse(checks.find((check) => check.name === "licence")?.detail)
+  const [app] = await db
     .update(schema.app)
-    .set({ licence })
-    .where(and(eq(schema.app.id, appId), eq(schema.app.distribution, "open"), isNull(schema.app.licence)))
+    .set({ repositoryLicence: licence.success ? (licence.data.detected[0]?.licence ?? null) : null })
+    .where(eq(schema.app.id, appId))
+    .returning()
+  const refusal = await releaseRefusal(app!)
+  if (!refusal) return checks
+  const failed: CheckResult = { name: "licence", status: "failed", summary: refusal }
+  return checks.some((check) => check.name === "licence")
+    ? checks.map((check) => (check.name === "licence" ? failed : check))
+    : [...checks, failed]
 }
 
 /** The checks workflow can die without reporting, so anything past its time limit runs again, and fails after a day. */

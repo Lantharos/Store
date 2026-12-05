@@ -4,28 +4,26 @@ import {
   type HostedRelease,
   type Platform,
   SHIPPED_STATUSES,
+  UPDATERS,
 } from "@schelf/protocol"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { db, schema } from "../db/client.ts"
 import { edgeValue } from "../lib/edge-cache.ts"
 import { blockedReleaseIds, fileUrl } from "../signing/records.ts"
 
-async function loadReleases(appId: string, channel: string): Promise<HostedRelease[]> {
-  const [releases, blocked] = await Promise.all([
-    db
-      .select()
-      .from(schema.release)
-      .where(
-        and(
-          eq(schema.release.appId, appId),
-          eq(schema.release.channel, channel),
-          inArray(schema.release.status, [...SHIPPED_STATUSES]),
-        ),
-      )
-      .orderBy(desc(schema.release.approvedAt))
-      .limit(20),
-    blockedReleaseIds([appId]),
-  ])
+const NEWEST = 20
+
+type ReleaseRow = typeof schema.release.$inferSelect
+
+const shipped = (appId: string, channels: string[]) =>
+  and(
+    eq(schema.release.appId, appId),
+    inArray(schema.release.channel, channels),
+    inArray(schema.release.status, [...SHIPPED_STATUSES]),
+  )
+
+async function hosted(appId: string, releases: ReleaseRow[]): Promise<HostedRelease[]> {
+  const blocked = await blockedReleaseIds([appId])
   if (blocked.apps.has(appId)) return []
   const open = releases.filter((release) => !blocked.releases.has(release.id))
   const artifacts = open.length
@@ -63,6 +61,36 @@ async function loadReleases(appId: string, channel: string): Promise<HostedRelea
         blockmapSize: artifact.blockmapSize,
       })),
   }))
+}
+
+/** The newest releases, and the last one of every updater that has dropped out of them, so an old updater's feed keeps finding its bridge. */
+async function loadReleases(appId: string, channel: string) {
+  const newest = await db
+    .select()
+    .from(schema.release)
+    .where(shipped(appId, [channel]))
+    .orderBy(desc(schema.release.approvedAt))
+    .limit(NEWEST)
+  const present = new Set(newest.map((release) => release.updater))
+  const older = await Promise.all(
+    UPDATERS.filter((updater) => !present.has(updater)).map((updater) =>
+      db
+        .select()
+        .from(schema.release)
+        .where(and(shipped(appId, [channel]), eq(schema.release.updater, updater)))
+        .orderBy(desc(schema.release.approvedAt))
+        .limit(1),
+    ),
+  )
+  return hosted(appId, [...newest, ...older.flat()])
+}
+
+export async function versionReleases(appId: string, route: string[], version: string) {
+  const releases = await db
+    .select()
+    .from(schema.release)
+    .where(and(shipped(appId, route), eq(schema.release.version, version)))
+  return hosted(appId, releases)
 }
 
 export function hostedReleases(appId: string, channel: string) {

@@ -28,7 +28,7 @@ Tools aren't in the store's browsing or search, and a project that's only a tool
 
 Every release carries one file for each system the tool is built for: the program itself, or a `.zip` or tarball (`.tar.gz`, `.tar.xz`, `.tar.zst` and the like) holding only the program. On Windows that's the `.exe`, and only Windows takes one. A tool brings everything it needs, with no runtime and no other tools. The systems are `linux-x86_64`, `linux-aarch64`, `macos-aarch64`, `macos-x86_64`, `macos-universal`, `windows-x86_64` and `windows-aarch64`.
 
-Releases go through the same [checks and review](/docs/review-guidelines) as any other. The checks look inside each file and refuse one that holds more than one program, or a script that needs a runtime. A program that loads libraries beyond the system's own goes to a person. On Linux every shared library counts, libc included, so build Linux tools statically to have them go out once the checks pass.
+Releases go through the same [checks and review](/docs/review-guidelines) as any other. The checks look inside each file and refuse one that holds more than one program, or a script that needs a runtime. A program that loads libraries beyond the system's own goes to a person. On Linux, glibc and the GCC runtime (`libgcc_s`, `libstdc++`) count as the system's own.
 
 ## Installing
 

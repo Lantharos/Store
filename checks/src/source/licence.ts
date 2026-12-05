@@ -1,3 +1,5 @@
+import { baseLicence, FSF_LICENCES, licenceIds, OSI_LICENCES } from "@schelf/protocol"
+
 interface Signature {
   id: string
   all: RegExp[]
@@ -28,56 +30,10 @@ const SIGNATURES: Signature[] = [
   { id: "BSL-1.0", all: [/Boost Software License - Version 1\.0/i] },
 ]
 
-const OSI = new Set([
-  "0BSD",
-  "AGPL-3.0",
-  "Apache-2.0",
-  "BSD-2-Clause",
-  "BSD-3-Clause",
-  "BSL-1.0",
-  "EUPL-1.2",
-  "GPL-2.0",
-  "GPL-3.0",
-  "ISC",
-  "LGPL-2.1",
-  "LGPL-3.0",
-  "MIT",
-  "MPL-2.0",
-  "Unlicense",
-  "Zlib",
-])
-const FSF = new Set([
-  "AGPL-3.0",
-  "Apache-2.0",
-  "BSD-3-Clause",
-  "BSL-1.0",
-  "CC0-1.0",
-  "EUPL-1.2",
-  "GPL-2.0",
-  "GPL-3.0",
-  "ISC",
-  "LGPL-2.1",
-  "LGPL-3.0",
-  "MIT",
-  "MPL-2.0",
-  "Unlicense",
-  "Zlib",
-  "BSD-2-Clause",
-])
-
 export function detectLicence(text: string) {
   return SIGNATURES.find(
     (signature) => signature.all.every((pattern) => pattern.test(text)) && !signature.none?.test(text),
   )?.id
-}
-
-export const baseLicence = (spdx: string) => spdx.replace(/-(only|or-later)$/, "").replace(/\+$/, "")
-
-export function licenceIds(expression: string) {
-  return expression
-    .split(/\s+(?:AND|OR|WITH)\s+|[()]/i)
-    .map((part) => part.trim())
-    .filter(Boolean)
 }
 
 export interface LicenceFacts {
@@ -101,8 +57,8 @@ export function judgeLicence(declared: string | null, files: { path: string; tex
   return {
     declared,
     detected,
-    osi: ids.length > 0 && ids.every((id) => OSI.has(id)),
-    fsf: ids.length > 0 && ids.every((id) => FSF.has(id)),
+    osi: ids.length > 0 && ids.every((id) => OSI_LICENCES.has(id)),
+    fsf: ids.length > 0 && ids.every((id) => FSF_LICENCES.has(id)),
     conflicts,
   }
 }

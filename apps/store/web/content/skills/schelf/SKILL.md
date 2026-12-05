@@ -56,7 +56,7 @@ Changing an app's updater after it has shipped needs a bridge release: https://s
 
 ## Listing
 
-Sabine apps, AppImages and extensions are listed from the start (unless closed source from an unverified publisher) and appear once their first release is approved; keep `listed = true` in `listing.toml`. A project (`format = "files"`) starts unlisted: once a release is out, set `listed = true` and run `bunx schelf apply`; the person approves the request and a reviewer decides. A listed app's releases are reviewed by a person on every channel except nightly. https://schelf.store/docs/review-guidelines.md
+Everything `init` makes starts unlisted. Once a release is out, set `listed = true` in `listing.toml` and run `bunx schelf apply`; the person approves the request and a reviewer decides. Until the publisher is verified, only open-source apps can be listed, and only with an OSI-approved `licence` in `schelf.toml` that matches the repository's LICENSE file; without one, listing is refused and a listed app's releases fail the licence check. A listed app's releases are reviewed by a person on every channel except nightly. https://schelf.store/docs/review-guidelines.md
 
 ## Checking on things
 
