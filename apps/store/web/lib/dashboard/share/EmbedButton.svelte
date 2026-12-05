@@ -27,14 +27,12 @@
 
 <section>
   <h2 class="px-1 font-semibold">A download button for your site</h2>
-  <p class="mt-0.5 px-1 text-[13px] text-ink-muted">Picks the right file for each visitor</p>
   <div class="mt-2.5 overflow-hidden rounded-group bg-raised">
     <div class="grid min-h-36 place-items-center bg-[color-mix(in_oklab,var(--well)_45%,var(--raised))] p-8">
       <span class="button button-ink pointer-events-none"><Download class="size-4" />{label}</span>
     </div>
     <div class="flex flex-wrap items-center gap-3 px-5 py-3.5">
-      <p class="min-w-0 flex-1 text-[13px] text-ink-muted">Takes your site's link styles</p>
-      <button type="button" class="text-[15px] text-ink-soft hover:text-ink" aria-expanded={showCode} onclick={() => (showCode = !showCode)}>{showCode ? "Hide the code" : "Show the code"}</button>
+      <button type="button" class="mr-auto text-[15px] text-ink-soft hover:text-ink" aria-expanded={showCode} onclick={() => (showCode = !showCode)}>{showCode ? "Hide the code" : "Show the code"}</button>
       <CopyButton text={code} label="Copy code" />
     </div>
     {#if showCode}<div class="px-3 pb-3"><CodeBlock lang="html" {code} /></div>{/if}

@@ -49,7 +49,7 @@
   </Group>
 
   <Group rows>
-    <Row title="Sign out" description="Signs you out in this browser. The schelf command stays signed in until you run schelf logout.">
+    <Row title="Sign out" description="In this browser">
       <button type="button" class="button button-sm button-quiet" onclick={() => session.signOut().then(() => goto("/"))}>Sign out</button>
     </Row>
     <Row title="Delete your account" description="Your personal apps are delisted, and people who have them keep them. Organisations you own with others need another owner first. Your details are deleted within 30 days. This can't be undone.">

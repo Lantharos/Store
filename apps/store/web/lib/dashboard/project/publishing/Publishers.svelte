@@ -47,7 +47,6 @@
   <div class="flex flex-wrap items-end justify-between gap-4 px-1">
     <div>
       <h2 class="font-semibold">Trusted publishers</h2>
-      <p class="mt-0.5 text-[13px] text-ink-muted">The only workflows that can publish it. <a href="/docs/trusted-publishing" class="link">How it works</a></p>
     </div>
     {#if session.can("apps")}<button type="button" class="button button-sm button-quiet" onclick={() => ((form = blank()), (save.error = null), (adding = true))}>Add a publisher</button>{/if}
   </div>
@@ -77,10 +76,10 @@
     <Field label="Workflow">
       <input class="field font-mono text-[14px]" bind:value={form.workflow} required />
     </Field>
-    <Field label="Environment" hint="Optional. Only jobs in this GitHub environment can publish.">
+    <Field label="Environment" note="Optional">
       <input class="field" bind:value={form.environment} placeholder="release" />
     </Field>
-    <Field label="Ref" hint="Optional. Only runs on this branch or tag can publish; a * matches anything.">
+    <Field label="Branch or tag" note="Optional">
       <input class="field font-mono text-[14px]" bind:value={form.ref} placeholder="refs/heads/main" autocomplete="off" />
     </Field>
     {#if save.error}<p class="text-[15px] text-danger" role="alert">{save.error}</p>{/if}

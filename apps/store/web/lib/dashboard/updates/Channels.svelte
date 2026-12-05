@@ -58,7 +58,7 @@
     })
 </script>
 
-<Group title="Channels" description="Versions like 2.0.0-beta.1 go to beta, the rest to stable" rows>
+<Group title="Channels" rows>
   {#each settings.channels as channel (channel.name)}
     <Row title={channel.name} description={describe(channel)}>
       {#if file}

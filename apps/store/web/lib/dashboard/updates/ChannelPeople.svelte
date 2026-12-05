@@ -61,7 +61,6 @@
   <div class="space-y-6 p-6 sm:p-7">
     <div>
       <h2 class="font-semibold">Who gets {channel}</h2>
-      <p class="mt-1 text-[13px] leading-relaxed text-ink-muted">People sign in to Schelf with the address you invite. Machines use a download token.</p>
     </div>
 
     <form class="flex gap-2" onsubmit={invite}>

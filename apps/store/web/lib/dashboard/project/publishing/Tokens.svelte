@@ -44,7 +44,6 @@
   <div class="flex flex-wrap items-end justify-between gap-4 px-1">
     <div>
       <h2 class="font-semibold">Tokens</h2>
-      <p class="mt-0.5 text-[13px] text-ink-muted">For publishing from outside GitHub Actions</p>
     </div>
     {#if session.can("apps")}<button type="button" class="button button-sm button-quiet" onclick={() => ((name = ""), (created = null), (creating = true))}>Create a token</button>{/if}
   </div>
@@ -70,22 +69,20 @@
       <h2 class="font-semibold">Copy your token now</h2>
       <p class="flex gap-2.5 text-[15px] leading-relaxed text-ink-soft">
         <TriangleAlert class="mt-0.5 size-[18px] shrink-0 text-caution" />
-        This is the only time it's shown. Store it as a secret where you publish from.
+        This is the only time it's shown.
       </p>
       <div class="flex items-center gap-2 rounded-2xl bg-well py-2 pr-2 pl-4">
         <code class="min-w-0 flex-1 truncate font-mono text-[13px]">{created.token}</code>
         <CopyButton text={created.token} />
       </div>
-      <p class="text-[13px] text-ink-muted">Use it with <span class="font-mono">SCHELF_TOKEN=… bunx schelf publish</span>.</p>
       <div class="flex justify-end"><button type="button" class="button button-primary" onclick={() => ((creating = false), (created = null))}>Done</button></div>
     </div>
   {:else}
     <form class="space-y-5 p-6 sm:p-7" onsubmit={create}>
       <h2 class="font-semibold">Create a token</h2>
-      <Field label="Name" hint="Where you'll use it, like “Laptop” or “Buildkite”.">
+      <Field label="Name">
         <input class="field" bind:value={name} required maxlength="80" />
       </Field>
-      <p class="text-[13px] text-ink-muted">It can publish releases of this app only, and expires in a year.</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="button button-quiet" onclick={() => (creating = false)}>Cancel</button>
         <button class="button button-primary" disabled={making.busy || !name.trim()}>Create</button>

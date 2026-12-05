@@ -51,7 +51,7 @@
   }
 </script>
 
-<Group title="Download domain" description="A domain of yours that serves the download links of all your projects, like dl.example.com/<project>/latest." rows>
+<Group title="Download domain" rows>
   {#if domain}
     <Row title={domain.domain} description={domain.waiting ?? STATUS[domain.status]}>
       {#if editable}<button type="button" class="button button-sm button-quiet" disabled={task.busy} onclick={() => (removing = true)}>Remove</button>{/if}
@@ -64,7 +64,7 @@
         </Row>
       {/each}
       {#if editable}
-        <Row title="Checked {domain.checked_at ? ago(domain.checked_at) : 'never'}" description="Schelf looks again every hour.">
+        <Row title="Checked {domain.checked_at ? ago(domain.checked_at) : 'never'}">
           <button type="button" class="button button-sm button-quiet" disabled={task.busy} onclick={() => change(() => api.post(endpoints.checkPublisherDomain(publisher)))}>Check now</button>
         </Row>
       {/if}

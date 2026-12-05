@@ -38,10 +38,10 @@
       </a>
     {/each}
   </nav>
-  <div class="ml-auto hidden w-full max-w-80 md:block">
-    <SearchBox />
+  <div class="ml-auto hidden w-full max-w-[22.5rem] items-center gap-3 md:flex">
+    <div class="min-w-0 flex-1"><SearchBox /></div>
+    <DashboardButton />
   </div>
-  <DashboardButton />
   <div class="ml-auto flex gap-1 md:hidden">
     <button type="button" class="button size-10 p-0 hover:bg-well" aria-label="Search" onclick={() => (sheet = sheet === "search" ? null : "search")}>
       <Search class="size-5" />

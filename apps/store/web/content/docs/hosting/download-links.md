@@ -17,15 +17,24 @@ Every project gets stable links on `dl.schelf.store`. They redirect to the relea
 | `/<publisher>/<project>/latest.json`          | The newest version, its notes and every file, as JSON                       |
 | `/<publisher>/<project>/latest/cli/linux`     | A [part](/docs/systems-and-parts#parts) of the release, like a CLI          |
 
-Links follow the stable channel. Put `@beta` or `@nightly` after the project for another, like `/lantharos/raffi/@beta/latest/windows`.
+Links follow the stable channel. Put `@beta` or `@nightly` after the project for another, like `/lantharos/raffi/@beta/latest/windows`. Every form is in [Links and feeds](/docs/links-and-feeds), and the project's **Share** tab in the dashboard and `schelf project show` list the project's own. With a [custom domain](/docs/custom-domains), the same links work on it.
 
 ## Which file you get
 
-When a link names only a system, Schelf picks in this order: `exe`, `msi`, `dmg`, `pkg`, `app-image`, `deb`, `rpm`, `flatpak`, `apk`, `zip`, `tarball`. So `/latest/windows` gives the `.exe` of a release that has both. Add the kind to choose: `/latest/windows/msi`, `/latest/linux/deb` or `/latest/linux/appimage`.
+When a link names only a system, Schelf picks in this order: `exe`, `msi`, `dmg`, `pkg`, `app-image`, `deb`, `rpm`, `flatpak`, `apk`, `zip`, `tarball`, `binary`. So `/latest/windows` gives the `.exe` of a release that has both. Add the kind to choose: `/latest/windows/msi`, `/latest/linux/deb` or `/latest/linux/appimage`.
+
+`/latest` reads the visitor's system from their browser. Every Mac counts as Apple silicon, so it gets a `macos-aarch64` or universal build; ship one of those rather than Intel only. A file for any system is offered to everyone, Windows on Arm falls back to x86_64, and if the newest release has nothing for a system, the link serves the newest one that does. Phones and tablets without a build go to the project's page.
 
 ## Rollouts
 
-A new release [rolls out](/docs/rollouts) over a few days. Until it reaches everyone, the links keep pointing at the release before it, so a bad release never lands on your front page. A first release has nothing before it, so the links serve it as soon as it's approved. If you'd rather hand it out as it rolls out, turn on **Links follow the rollout** in the project's **Settings**: each request then gets the new release with the rollout's chance.
+A new release [rolls out](/docs/rollouts) over a few days. Until it reaches everyone, the links keep pointing at the release before it, so a bad release never lands on your front page. A first release has nothing before it, so the links serve it as soon as it's approved. If you'd rather hand it out as it rolls out, set this in [schelf.toml](/docs/schelf-toml), or turn on **Links follow the rollout** in the project's **Settings**:
+
+```toml
+[links]
+follow_rollout = true
+```
+
+Each request then gets the new release with the rollout's chance.
 
 ## The JSON
 
@@ -64,7 +73,7 @@ A new release [rolls out](/docs/rollouts) over a few days. Until it reaches ever
 <script src="https://dl.schelf.store/embed.js" async></script>
 ```
 
-Without the script, the link already sends each visitor the right file. With it, the link reads "Download for macOS" with the version and size, and points straight at the file. It's a plain link, so style it like your own buttons.
+Without the script, the link already sends each visitor the right file. With it, the link reads "Download for macOS", shows the version and size when someone hovers it, and points straight at the file. It's a plain link, so style it like your own buttons. The project's **Share** tab has this snippet with your address in it, and a preview.
 
 ## A badge for your store page
 
@@ -82,4 +91,6 @@ There's a dark and a light badge in three sizes. Pick your app on the [brand pag
 
 Every file's SHA-256 is on the project page, in the JSON and in `SHA256SUMS`. Files built on GitHub Actions also link to their [build attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations), which proves which workflow run built them.
 
-Downloads through these links count towards the project's stats, by version and system. Nothing about who downloaded them is kept.
+## Stats
+
+Downloads through every link and feed are counted per day, by version and system, and shown on the project's **Stats** tab and by `schelf project stats`. Nothing about who downloaded them is kept.

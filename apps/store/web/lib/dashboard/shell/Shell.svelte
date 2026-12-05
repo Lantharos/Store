@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte"
   import { afterNavigate } from "$app/navigation"
   import Logo from "../../Logo.svelte"
-  import Palette from "./Palette.svelte"
+  import Palette from "../palette/Palette.svelte"
   import SidebarSwitcher from "./SidebarSwitcher.svelte"
 
   let { children }: { children: Snippet } = $props()

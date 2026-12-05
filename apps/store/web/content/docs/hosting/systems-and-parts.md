@@ -12,6 +12,14 @@ List the systems your app is built for, and Schelf refuses any release that's mi
 platforms = ["linux-x86_64", "windows-x86_64", "macos-aarch64"]
 ```
 
+| Systems                                                                               | For                           |
+| ------------------------------------------------------------------------------------- | ----------------------------- |
+| `linux-x86_64`, `linux-aarch64`, `windows-x86_64`, `windows-aarch64`, `macos-aarch64` | Every app                     |
+| `macos-x86_64`, `macos-universal`, `android`, `any`                                   | Projects (`format = "files"`) |
+| `luft`, `luft-x86_64`, `luft-aarch64`                                                 | Luft extensions               |
+
+A file for a system that isn't in the list is refused.
+
 Take a system out and it stops being offered: the page, its download link and the update feeds leave it out from the next request on. Releases that had it can still be downloaded by version, like `/v/1.4.0/linux-aarch64`.
 
 ## Parts

@@ -7,8 +7,7 @@
 </script>
 
 <section class="rounded-group bg-raised p-5 sm:p-7">
-  <p class="text-[15px] text-ink-soft">One link, the right file for every computer</p>
-  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
     <p class="field flex min-w-0 flex-1 items-center font-mono text-[14px] select-all"><span class="truncate">{shown(link)}</span></p>
     <CopyButton text={link} label="Copy link" primary />
   </div>

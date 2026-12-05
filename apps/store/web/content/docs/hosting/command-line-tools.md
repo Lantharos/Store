@@ -26,9 +26,9 @@ Tools aren't in the store's browsing or search, and a project that's only a tool
 
 ## One file for each system
 
-Every release carries one file for each system the tool is built for: the program itself, or a `.tar.gz` or `.zip` holding only the program. On Windows that's the `.exe`. A tool brings everything it needs, with no shared libraries beyond the system's own, no runtime and no other tools.
+Every release carries one file for each system the tool is built for: the program itself, or a `.zip` or tarball (`.tar.gz`, `.tar.xz`, `.tar.zst` and the like) holding only the program. On Windows that's the `.exe`, and only Windows takes one. A tool brings everything it needs, with no runtime and no other tools. The systems are `linux-x86_64`, `linux-aarch64`, `macos-aarch64`, `macos-x86_64`, `macos-universal`, `windows-x86_64` and `windows-aarch64`.
 
-Releases go through the same [checks and review](/docs/review-guidelines) as any other. The checks look inside each file and refuse one that holds more than one program, or a script that needs a runtime. A program that loads libraries the system doesn't have goes to a person.
+Releases go through the same [checks and review](/docs/review-guidelines) as any other. The checks look inside each file and refuse one that holds more than one program, or a script that needs a runtime. A program that loads libraries beyond the system's own goes to a person. On Linux every shared library counts, libc included, so build Linux tools statically to have them go out once the checks pass.
 
 ## Installing
 
@@ -41,7 +41,7 @@ sch add alice/notes
 
 The first is for someone without Schelf's command: the script installs it, then runs `schelf add alice/notes`. The second is for someone who has it.
 
-The script downloads the `schelf` program for the computer it runs on, checks its size and SHA-256 against Schelf's signed index, and installs it in `~/.local/bin`, or in `$SCHELF_BIN` if that's set. If that folder isn't on the `PATH`, it says how to add it. The script gets the SHA-256 from schelf.store over HTTPS, and can't check Schelf's signature on it without Schelf's command, so for this one download it relies on HTTPS and schelf.store's certificate. From then on, `schelf` checks the signature on everything it installs, the tool included.
+The script runs on Linux and macOS. It downloads the `schelf` program for the computer it runs on, checks its size and SHA-256 against Schelf's signed index, and installs it in `~/.local/bin`, or in `$SCHELF_BIN` if that's set, with `sch` as a shorter name for it. If that folder isn't on the `PATH`, it says how to add it. The script gets the SHA-256 from schelf.store over HTTPS, and can't check Schelf's signature on it without Schelf's command, so for this one download it relies on HTTPS and schelf.store's certificate. From then on, `schelf` checks the signature on everything it installs, the tool included.
 
 `https://schelf.store/install` on its own installs just `schelf`.
 

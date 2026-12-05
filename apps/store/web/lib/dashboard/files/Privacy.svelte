@@ -13,6 +13,6 @@
     <Row title={adsWords(privacy.ads)} />
     <Row title={AI_WORDS[privacy.ai]} />
   {:else}
-    <Row title="Not declared" description="Declare it under privacy in schelf.toml" />
+    <Row title="Not declared" />
   {/if}
 </Group>

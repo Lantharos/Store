@@ -6,13 +6,12 @@ description: Roll back a bad release, and what happens when Schelf has to stop o
 
 ## Rolling back
 
-If a release has a bug that's worse than the one before it, roll it back from the release in the dashboard. Schelf marks it withdrawn and points everyone back at the previous release:
+If a release has a bug that's worse than the one before it, roll it back while it's rolling out or live: choose **Roll back** on the release in the dashboard, or run `bunx schelf release rollback 2.4.0` and approve it in the browser. Schelf marks it withdrawn and points everyone back at the previous release:
 
 - People who haven't updated stay where they are.
 - People who already have it are offered the previous version. Sabine apps keep it locally, and Schelf keeps the last AppImage, so going back is instant.
-- If the previous version isn't safe either, for example after a security fix, don't roll back: publish the fix and [release it to everyone](/docs/rollouts) once it's approved.
 
-Publish the fix as a new release with a higher version. It goes through review like any update, and you can [release it to everyone](/docs/rollouts) at once.
+Then publish the fix as a new release with a higher version. It goes through the checks like any update, and you can [release it to everyone](/docs/rollouts) at once. If the previous version isn't safe either, for example after a security fix, don't roll back: publish the fix and release it to everyone.
 
 ## When Schelf stops something
 
@@ -27,4 +26,4 @@ You get an email with what was done, why, and how to reply if you think it's wro
 
 ## If your account or repository is compromised
 
-Tell us at [legal@schelf.store](mailto:legal@schelf.store) within 72 hours of finding out, and remove the trusted publisher and any tokens in the dashboard straight away. Nothing reaches people without review, but the sooner we know, the sooner we can stop anything that's in the queue.
+Tell us at [legal@schelf.store](mailto:legal@schelf.store) within 72 hours of finding out, and remove the trusted publisher and any tokens in the dashboard straight away (`schelf trust remove`, `schelf token revoke`). The sooner we know, the sooner we can stop anything that's out or in the queue.

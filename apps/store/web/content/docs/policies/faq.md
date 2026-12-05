@@ -22,7 +22,7 @@ No. You can publish an AppImage you build however you like, or a Luft extension.
 
 ## How long does review take?
 
-Usually within a day for a first release, and faster for updates. Updates that widen permissions take longer.
+Usually within a day for a first release, and faster for updates. Updates that widen permissions take longer. Many releases don't need a person at all: see [who reviews what](/docs/review-guidelines#who-reviews-what).
 
 ## What do you know about the people who install my app?
 
@@ -34,8 +34,8 @@ Yes. Schelf shows each app once: if yours is on both, people on Luft get the Sch
 
 ## I don't use GitHub.
 
-Publish from any CI or your own computer with a token and [`schelf publish`](/docs/cli). Those releases are marked “uploaded by the developer”.
+Publish from any CI or your own computer with [`schelf publish` and a token](/docs/manual-uploads), or upload releases in the dashboard. Those releases are marked “uploaded by the developer”.
 
 ## How do I remove my app?
 
-Write to [legal@schelf.store](mailto:legal@schelf.store) and we'll delist it. It disappears from the store, and people who have it keep it. Deleting your account delists all your apps.
+Delete it at the bottom of the project's **Settings**, or with `schelf project delete`. It disappears from the store and its links stop, and people who have it keep it. You can restore it for 30 days. See [deleting a project](/docs/host-your-releases#deleting-a-project).

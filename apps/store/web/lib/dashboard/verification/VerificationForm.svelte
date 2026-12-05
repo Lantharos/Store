@@ -38,26 +38,26 @@
 
 <div class="space-y-10">
   <Group title="About you">
-    <Field label="Legal or trading name" hint="The name you trade under, as it appears in a company register or on invoices.">
+    <Field label="Legal or trading name">
       <input bind:value={text.legal_name} class="field" maxlength="200" disabled={!editable} onchange={() => keep({ legal_name: text.legal_name })} />
     </Field>
     <Field label="Website">
       <input bind:value={text.website} class="field" type="url" placeholder="https://example.com" disabled={!editable} onchange={() => keep({ website: text.website.trim() || null })} />
     </Field>
-    <Field label="Who you are" count={{ used: text.note.length, max: 2000 }} hint="A few sentences on who's behind the apps, and anything that helps us check it.">
+    <Field label="Who you are" count={{ used: text.note.length, max: 2000 }}>
       <textarea bind:value={text.note} class="field h-36 resize-y py-3 leading-relaxed" maxlength="2000" disabled={!editable} onchange={() => keep({ note: text.note })}></textarea>
     </Field>
   </Group>
 
-  <Group title="Domains" description="The domains you publish under. Domains of namespaces you've already proven count right away.">
+  <Group title="Domains" description="The domains you publish under">
     <DomainList {flow} {verification} {editable} />
   </Group>
 
-  <Group title="Contact email" description="An address on one of your domains. We send it a code to confirm it reaches you.">
+  <Group title="Contact email" description="An address on one of your domains">
     <ContactField {flow} {verification} {editable} />
   </Group>
 
-  <Group title="GitHub organisation" description="Optional. Proven when you're one of its owners on GitHub, through the GitHub account connected to yours.">
+  <Group title="GitHub organisation" description="Optional">
     {#if verification.github_org_proven}
       <p class="flex items-center gap-3"><CircleCheck class="size-[18px] text-accent" />github.com/{verification.github_org}</p>
     {:else}
@@ -74,7 +74,7 @@
     {/if}
   </Group>
 
-  <Group title="Documents" description="Optional. A company register extract or a trademark, as PDF, PNG or JPEG. Only the people reviewing your request see them.">
+  <Group title="Documents" description="Optional. PDF, PNG or JPEG, seen only by reviewers">
     <Documents {flow} {verification} {editable} />
   </Group>
 </div>

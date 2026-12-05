@@ -67,7 +67,7 @@
           <input bind:value={form.slug} class="h-full min-w-0 flex-1 bg-transparent pr-4 outline-none" maxlength="40" required spellcheck="false" aria-label="Address" />
         </div>
       </Field>
-      <Field label="About" count={{ used: form.description.length, max: 240 }} hint="A sentence or two about who you are and what you make.">
+      <Field label="About" count={{ used: form.description.length, max: 240 }}>
         <textarea bind:value={form.description} class="field h-28 resize-y py-3 leading-relaxed" maxlength="240"></textarea>
       </Field>
       <Field label="Website">

@@ -4,13 +4,21 @@ title: Trusted publishing
 description: How Schelf knows a release really came from your repository, without any secrets to copy or leak.
 ---
 
-A trusted publisher is a rule on your app: “releases of this app may come from the workflow `.github/workflows/schelf.yml` in the repository `alice/notes`”, optionally only from one GitHub environment or one branch. When that workflow runs, GitHub gives it a short-lived token that proves which repository, workflow, branch or tag and commit it is. Schelf checks that token against your rule. Nothing else can publish.
+A trusted publisher is a rule on your app: “releases of this app may come from the workflow `.github/workflows/schelf.yml` in the repository `alice/notes`”, optionally only from one GitHub environment or one branch. When that workflow runs, GitHub gives it a short-lived token that proves which repository, workflow, branch or tag and commit it is. Schelf checks that token against your rule, and a workflow that doesn't match can't publish.
 
 There are no keys to keep, rotate or lose, and nothing to paste into your repository's secrets.
 
 ## Setting one up
 
-`schelf init` adds one for you. To add or change one by hand, open your app in the dashboard and go to its **Settings**. You need:
+`schelf init` adds one for you. To add or change one by hand, open your app's **Settings** in the dashboard, or use the command line:
+
+```sh
+bunx schelf trust add alice/notes --workflow .github/workflows/schelf.yml --ref refs/heads/main
+bunx schelf trust list
+bunx schelf trust remove <id>
+```
+
+Adding or removing one asks for your passkey. A trusted publisher has these fields:
 
 | Field       | Example                              |
 | ----------- | ------------------------------------ |
@@ -25,7 +33,7 @@ Schelf stores GitHub's numeric ids for the repository and its owner next to the 
 
 ## What the workflow needs
 
-The job that publishes needs permission to ask GitHub for the token and to record build attestations:
+The job that publishes needs permission to ask GitHub for the token and to record build attestations, as in the workflows [`schelf init` writes](/docs/publish-action):
 
 ```yaml
 permissions:
@@ -36,7 +44,7 @@ permissions:
 
 Every release records the branch or tag, the commit and the workflow run it came from, and the store page links to them.
 
-GitHub only records build attestations for a private repository on a paid plan. Without them, the release still publishes and a reviewer checks the build by hand.
+Every file from GitHub Actions needs its attestation. GitHub only records build attestations for a private repository on a paid plan; when Schelf can't see them, the release still publishes and a reviewer checks the build by hand.
 
 ## Limiting the branch
 
@@ -48,4 +56,4 @@ If you set an environment, only jobs that run in it can publish. Add required re
 
 ## Publishing from somewhere else
 
-For other CI or your own computer, create a token in the app's **Settings** and use [`schelf publish`](/docs/cli). A token is scoped to one app, shown once, expires after a year and can be revoked at any time. Releases sent with a token are marked “uploaded by the developer” instead of “built on GitHub”, and reviewers see the difference.
+For other CI or your own computer, use an upload token and `schelf publish`. See [Manual uploads](/docs/manual-uploads).

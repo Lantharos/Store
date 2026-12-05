@@ -31,7 +31,7 @@
 <PageHeader title="New organisation" text="An organisation publishes apps under its own name, with its own namespaces, members and public page. You'll be its owner." />
 
 <form class="mt-8 max-w-[30rem] space-y-6" onsubmit={submit}>
-  <Field label="Name" hint="Shown on its apps and its page on schelf.store. You can change it later.">
+  <Field label="Name">
     <input bind:value={name} class="field" required maxlength="80" autocomplete="organization" />
   </Field>
   <Agreement bind:agreed on={name.trim() || "the organisation"} />

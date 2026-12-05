@@ -29,7 +29,7 @@
 
 <section class="rounded-group bg-raised p-5 sm:p-6">
   <h2 class="font-semibold">Promote</h2>
-  <p class="mt-1 text-[15px] leading-relaxed text-ink-muted">Send these same files to another channel, without uploading them again. That channel's review rules apply.</p>
+  <p class="mt-1 text-[15px] leading-relaxed text-ink-muted">Send these same files to another channel.</p>
   <div class="mt-4 flex gap-2">
     <div class="min-w-0 flex-1"><Select label="Channel" placeholder="Channel" bind:value={channel} options={choices} /></div>
     <button type="button" class="button button-quiet" disabled={!channel || promoting.busy} onclick={promote}>Promote</button>

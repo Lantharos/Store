@@ -4,7 +4,7 @@
   import { Task } from "../../ui/overlay/task.svelte.ts"
   import { api } from "../api/client.ts"
   import { endpoints } from "../api/endpoints.ts"
-  import { bridgeAdvice, frameworkName } from "./framework.ts"
+  import { frameworkName } from "./framework.ts"
 
   let { settings = $bindable(), move }: { settings: AppSettings; move: UpdaterSwitch } = $props()
   const staying = new Task()
@@ -14,12 +14,12 @@
     {
       done: move.first_release,
       title: `The first release built with ${to}`,
-      text: "Publish it as usual. New downloads get it straight away.",
+      text: "New downloads get it straight away",
     },
     {
       done: move.bridge_release,
       title: `A bridge built with ${from}`,
-      text: `One last release the old way, sent with bridge: true in the action or schelf publish --bridge, whose only job is to install the new build. ${bridgeAdvice(move.from)}`,
+      text: "One last release the old way, sent as a bridge, that installs the new build",
     },
   ])
 
@@ -31,7 +31,6 @@
 
 <section>
   <h2 class="px-1 font-semibold">Moving from {from} to {to}</h2>
-  <p class="mt-0.5 px-1 text-[13px] leading-relaxed text-ink-muted">Copies already out there only listen to {from}. Ship these two, in either order, and nobody is left behind.</p>
   <ol class="mt-2.5 divide-y divide-hairline overflow-hidden rounded-group bg-raised">
     {#each steps as step, index (step.title)}
       <li class="flex gap-4 px-5 py-4">

@@ -1,21 +1,16 @@
 <script lang="ts">
   import type { AppSettings } from "@schelf/protocol"
-  import CodeBlock from "../../code/CodeBlock.svelte"
   import CopyButton from "../../code/CopyButton.svelte"
   import Group from "../../ui/group/Group.svelte"
   import Row from "../../ui/group/Row.svelte"
   import { session } from "../api/session.svelte.ts"
   import { schelfFile } from "../files/files.ts"
-  import { feedSetup, frameworkName } from "./framework.ts"
+  import { frameworkName } from "./framework.ts"
 
   let { settings }: { settings: AppSettings } = $props()
   const app = $derived(settings.app)
   const file = $derived(schelfFile(settings))
   const moving = $derived(settings.switches.some((entry) => !entry.completed_at))
-  const current = $derived(
-    settings.links.feeds.find((feed) => feed.part === null && feed.updater === app.updater),
-  )
-  const setup = $derived(app.updater && current ? feedSetup(app.updater, current.url) : null)
   const DESCRIPTIONS = {
     sabine: "Updates itself from Schelf's signed feed",
     electron: "Reads its feed from Schelf",
@@ -42,10 +37,3 @@
     </Row>
   {/each}
 </Group>
-
-{#if setup}
-  <section class="mt-6">
-    <p class="px-1 text-[15px] text-ink-soft">In {setup.file}:</p>
-    <div class="mt-3"><CodeBlock title={setup.file} lang={setup.lang} code={setup.code} /></div>
-  </section>
-{/if}

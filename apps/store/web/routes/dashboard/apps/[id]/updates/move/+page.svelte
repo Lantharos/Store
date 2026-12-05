@@ -5,7 +5,7 @@
   import { endpoints } from "#lib/dashboard/api/endpoints.ts"
   import { resource } from "#lib/dashboard/api/resource.svelte.ts"
   import { appSettings } from "#lib/dashboard/apps/context.ts"
-  import { bridgeAdvice, FRAMEWORKS, frameworkName } from "#lib/dashboard/updates/framework.ts"
+  import { FRAMEWORKS, frameworkName } from "#lib/dashboard/updates/framework.ts"
   import Choice from "#lib/ui/fields/Choice.svelte"
   import { Task } from "#lib/ui/overlay/task.svelte.ts"
   import { goto } from "$app/navigation"
@@ -59,24 +59,19 @@
         {#if shippedWithCurrent && app.updater}
           {@const from = frameworkName(app.updater)}
           <h1 class="text-[28px] leading-tight font-semibold tracking-[-0.02em]">Two releases, and everyone's moved</h1>
-          <p class="mt-2 text-[15px] leading-relaxed text-ink-soft">Copies already installed only listen to {from}, so the move takes two releases, in either order.</p>
+          <p class="mt-2 text-[15px] text-ink-soft">In either order. <a href="/docs/moving-to-a-new-framework" class="link">How bridges work</a></p>
           <ol class="mt-8 space-y-6 text-[15px]">
             <li class="flex gap-4">
               <span class="grid size-7 shrink-0 place-items-center rounded-full bg-well text-[13px] font-semibold">1</span>
-              <span><span class="block font-medium">The first release built with {to}</span><span class="block leading-relaxed text-ink-soft">Publish it as usual. New downloads get it straight away.</span></span>
+              <span><span class="block font-medium">The first release built with {to}</span><span class="block text-ink-soft">New downloads get it straight away</span></span>
             </li>
             <li class="flex gap-4">
               <span class="grid size-7 shrink-0 place-items-center rounded-full bg-well text-[13px] font-semibold">2</span>
-              <span><span class="block font-medium">A bridge built with {from}</span><span class="block leading-relaxed text-ink-soft">One last release the old way, whose only job is to install the new build. {bridgeAdvice(app.updater)}</span></span>
+              <span><span class="block font-medium">A bridge built with {from}</span><span class="block text-ink-soft">One last release the old way, that installs the new build</span></span>
             </li>
           </ol>
-          <p class="mt-6 text-[15px] leading-relaxed text-ink-soft">{from}'s feed keeps working the whole time, and only ever offers the bridge once it's out.</p>
         {:else}
           <h1 class="text-[28px] leading-tight font-semibold tracking-[-0.02em]">Updates with {to} from the next release</h1>
-          <p class="mt-2 text-[15px] leading-relaxed text-ink-soft">Nobody has a copy that updates another way yet, so there's nothing to move. Schelf serves {to}'s feed from now on.</p>
-        {/if}
-        {#if target === "sabine"}
-          <p class="mt-6 text-[15px] leading-relaxed text-ink-soft">In Sabine.toml, use the app id <span class="font-mono text-[14px]">{app.id}</span> and set provider = "schelf" under [updates].</p>
         {/if}
         <div class="mt-10 flex gap-2">
           <button type="button" class="button button-quiet" onclick={() => (step = 0)}>Back</button>

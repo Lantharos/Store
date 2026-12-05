@@ -17,15 +17,20 @@ bunx schelf init
 which writes:
 
 ```toml
+#:schema https://schelf.store/schemas/schelf.toml.json
 id = "io.github.alice.Rain"
 kind = "extension"
 format = "luft-extension"
+permissions = "extension.toml"
+listing = "store"
 
 [requires]
 extension_api = 1
 ```
 
-The workflow packs the extension folder as one `.tar.zst` and publishes it, with the version from `extension.toml`, when you press **Run workflow** on it.
+`permissions` has to point at `extension.toml`, and `requires.extension_api` names the extension API the extension was built for. Luft has shipped API version 1 so far.
+
+The workflow packs the extension folder as one `.tar.zst` and publishes it, with the version from `extension.toml`, when you press **Run workflow** on it. Add `x86_64` or `aarch64` to the file's name if it ships a native helper.
 
 Your `extension.toml` also says the oldest version of Luft the extension runs on. Schelf refuses a release without it:
 
@@ -39,15 +44,15 @@ Luft orders its versions the way it releases them, so every nightly comes before
 |             | Apps                        | Extensions                                                          |
 | ----------- | --------------------------- | ------------------------------------------------------------------- |
 | Files       | One per system              | One `.tar.zst`, or one per architecture if it ships a native helper |
-| Needs       | A Sabine version or nothing | The extension API version and the oldest Luft, from your manifest   |
+| Needs       | A Sabine version or nothing | The extension API version and the oldest Luft                       |
 | Permissions | Luft's permission format    | The extension API's own permission list, shown the same way         |
 | Listed      | Everywhere                  | On [Luft extensions](/extensions) and in Schelf on Luft only        |
 
 ## Icon and picture
 
-Every extension needs an icon: a release can't go to review without one. Upload it on the Listing page of the dashboard, as a square SVG or a PNG of at least 512 pixels.
+A listed extension needs an icon: its releases fail the listing check without one. Set `icon` in [listing.toml](/docs/listing-toml) or upload it on the **Listing** tab, as a square SVG or a PNG, JPEG or WebP of at least 256 pixels.
 
-Extensions are shown wide, so they stand apart from apps. In lists, on your publisher page and at the top of the extension's page, Schelf shows your first screenshot cropped to a 2:1 strip from its middle, with your icon in the lower left corner. Pick a first screenshot whose middle shows the extension at work, at 16:9 or close to it; reorder screenshots in the dashboard to change which one it is. Until there's a screenshot, the icon sits in the middle of a plain strip.
+Extensions are shown wide, so they stand apart from apps. In lists, on your publisher page and at the top of the extension's page, Schelf shows your first screenshot cropped to a 2:1 strip from its middle, with your icon in the lower left corner. Pick a first screenshot whose middle shows the extension at work, at 16:9 or close to it; reorder `screenshots` in `listing.toml`, or in the dashboard, to change which one it is. Until there's a screenshot, the icon sits in the middle of a plain strip.
 
 ## Versions of Luft
 
@@ -73,8 +78,7 @@ Once Luft approves your extension, later releases that ask get in on that approv
 
 ## Extra checks
 
-- The manifest parses and its id matches the app id.
-- It targets an extension API version Luft has shipped, and names the oldest Luft it runs on.
+- `requires.extension_api` names an extension API version Luft has shipped, and `extension.toml` names the oldest Luft it runs on.
 - Native helpers are listed in the manifest and scanned like any binary.
 - The permissions in the manifest match what the listing shows.
-- The listing has an icon.
+- A listed extension has an icon.

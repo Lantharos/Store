@@ -4,17 +4,24 @@ title: Channels
 description: Ship stable, beta and nightly builds side by side, and promote a build without uploading it again.
 ---
 
-Every release goes to a channel. Most go to **stable**. A pre-release version names its own: `2.0.0-beta.1` and `2.0.0-rc.1` go to **beta**, `2.0.0-nightly.20261103` and `-canary` to **nightly**, and `-alpha` to **alpha**. To choose one yourself, set `channel:` on the [publish action](/docs/publish-action), pass `--channel` to `schelf publish`, or pick it when you [upload](/docs/manual-uploads). Any short lowercase name works.
+Every release goes to a channel. Most go to **stable**. A pre-release version names its own: `2.0.0-beta.1` and `2.0.0-rc.1` go to **beta**, `2.0.0-nightly.20261103` and `-canary` to **nightly**, and `-alpha` to **alpha**. Any other version, `2.0.0-preview.1` included, goes to stable. To choose one yourself, set `channel:` on the [publish action](/docs/publish-action), pass `--channel` to `schelf publish`, or pick it when you [upload](/docs/manual-uploads). A channel's name is lowercase letters, digits and dashes, up to 20 characters.
 
-## Who reviews what
+Nightly releases of a listed app go out once the checks pass, while every other channel is reviewed by a person. See [who reviews what](/docs/review-guidelines#who-reviews-what).
 
-| Release                               | Stable, beta and other channels | Nightly                  |
-| ------------------------------------- | ------------------------------- | ------------------------ |
-| From GitHub Actions, unlisted project | Out once the checks pass        | Out once the checks pass |
-| From GitHub Actions, listed project   | A person reviews it             | Out once the checks pass |
-| Uploaded by hand                      | A person reviews it             | A person reviews it      |
+## Setting a channel up
 
-Whenever a check flags something, a person looks first, whatever the channel.
+Channels exist as soon as something is published to them. Their settings live under `[channels.<name>]` in [schelf.toml](/docs/schelf-toml), or on the project's **Updates** tab when it isn't [managed in files](/docs/store-page#managed-in-files-or-managed-here):
+
+```toml
+[channels.beta]
+gradual = true   # roll out step by step, like stable
+keep = 20        # keep the newest 20 releases
+
+[channels.nightly]
+keep = 10
+```
+
+`schelf channel list` shows them.
 
 ## Following a channel
 
@@ -24,9 +31,11 @@ Download links and feeds follow stable unless you name a channel: `/lantharos/ra
 
 When a beta is ready, open it in the dashboard and choose **Promote** with the channel, or run `schelf release promote 2.0.0-beta.3 stable`. The same files go to that channel as a new release, without uploading them again, and the channel's review rules apply. A promoted release keeps its checks.
 
+Promoting is refused when the channel already has that version or a newer one, and when the release is missing a system `schelf.toml` now asks for.
+
 ## Keeping old releases
 
-Nightly keeps its last 10 releases; older ones are removed, files and all. Stable keeps every release unless you set a limit. Set how many each channel keeps with `keep` under `[channels.<name>]` in [schelf.toml](/docs/schelf-toml), or on the project's **Updates** tab if it has no `schelf.toml` applied.
+Nightly keeps its newest 10 releases; older ones are removed, files and all. Every other channel keeps every release unless you set a limit. Set how many a channel keeps, from 1 to 100, with `keep` under `[channels.<name>]` in `schelf.toml`. The **Updates** tab offers a few sizes for channels other than stable.
 
 ## Ending a channel
 
@@ -53,12 +62,12 @@ A channel can be for invited people only, like a closed beta:
 invite_only = true
 ```
 
-Run `schelf apply`, then invite people from **People** on the channel in the project's **Updates** tab, or with `schelf channel invite beta ada@example.com`. Who is invited never goes in a file, and inviting asks you in the browser first. Each person gets an email, and once they sign in to Schelf with that address:
+Run `schelf apply` signed in, then invite people from **People** on the channel in the project's **Updates** tab, or with `schelf channel invite beta ada@example.com`. Who is invited never goes in a file. Owners and admins can invite people and make download tokens, and each asks you in the browser first. Each person gets an email, and once they sign in to Schelf with that address:
 
 - **On the web**, the project's page shows them the channel's newest files.
 - **In the Schelf app**, they get its releases and updates.
 - **Machines**, like a test lab or CI, use a download token from **People** or `schelf channel token beta "Test lab"`, sent as `Authorization: Bearer <token>` to the channel's links and feeds, like `/@beta/latest/windows`. electron-updater and Tauri can send it with their request headers.
 
-Members of the publisher always get in. The channel's links, feeds and files answer 401 without a sign-in or token, and 403 to someone signed in or a token that isn't let in, it's left out of the public listing and Schelf's index, and nobody but the people and tokens you add can see its releases. Take an invitation back or revoke a token and it stops working at once.
+Members of the publisher always get in. The channel's links, feeds and files answer 401 without a sign-in or token, and 403 to someone signed in or a token that isn't let in, it's left out of the public listing and Schelf's index, and nobody but the people and tokens you add can see its releases. Take an invitation back or revoke a token and it stops working at once; a file link already handed out works for up to an hour. `schelf channel people`, `uninvite` and `revoke` manage them from the terminal.
 
 A channel becomes invite-only before its first release, so nothing on it was ever public; for a channel that already has releases, make a new one. Stable is always for everyone, and a channel can't end into an invite-only one, since its people couldn't follow. Promoting a release from an invite-only channel to an open one makes it public.

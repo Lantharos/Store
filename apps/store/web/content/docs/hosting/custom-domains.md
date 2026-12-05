@@ -34,10 +34,10 @@ Remove the line and run `schelf apply` to stop serving links from it, again appr
 
 ## For all your projects
 
-A publisher can connect one domain for everything it publishes: `dl.example.com/<project>/…` answers like `dl.schelf.store/<publisher>/<project>/…`, invite-only channels included. Connect it under **Settings → Profile → Download domain**, or with `schelf publisher domain dl.example.com`; both ask you in the browser first. It takes the same two records, and `schelf publisher domain --check` checks them. `--remove` disconnects it.
+A publisher can connect one domain for everything it publishes: `dl.example.com/<project>/…` answers like `dl.schelf.store/<publisher>/<project>/…`, invite-only channels included, `dl.example.com/<project>` on its own gives the newest download, and `dl.example.com` goes to the publisher's page. Connect it under **Settings → Profile → Download domain**, or with `schelf publisher domain dl.example.com`; both ask you in the browser first. It takes the same two records, and `schelf publisher domain --check` checks them. `--remove` disconnects it.
 
 ## Which links Schelf shows
 
 Once a domain serves the links, the page's download buttons, `latest.json`, feeds and `schelf project show` use it: the project's own domain first, then the publisher's. The files themselves, signed indexes and Sabine feeds stay on `dl.schelf.store`.
 
-Use a subdomain, like `dl.` or `get.`, not the bare domain. A domain belongs to one project or one publisher.
+Use a subdomain, like `dl.` or `get.`; a bare domain like `example.com` isn't accepted. A domain belongs to one project or one publisher.

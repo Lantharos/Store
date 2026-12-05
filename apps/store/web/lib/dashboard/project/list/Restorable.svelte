@@ -27,7 +27,7 @@
 </script>
 
 {#if deleted.data?.length}
-  <Group class="mt-12" title="Recently deleted" description="People who have these keep them, without updates. Restore one to bring back its page, links and updates." rows>
+  <Group class="mt-12" title="Recently deleted" rows>
     {#each deleted.data as project (project.id)}
       <Row title={project.name} description="Its files are removed for good on {date(project.restorable_until)}.">
         <button type="button" class="button button-sm button-quiet" disabled={restoring === project.id} onclick={() => restore(project)}>Restore</button>

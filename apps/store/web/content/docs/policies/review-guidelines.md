@@ -4,9 +4,19 @@ title: Review guidelines
 description: What review looks at, and what gets a release sent back.
 ---
 
-Every new app and every update is looked at by a person before it reaches anyone. Automatic checks go first and only stop obvious problems, like a file that doesn't match its hash or a listing with no screenshots. A person makes every other decision, including every rejection and every removal.
+Every release goes through automatic checks first. They only stop obvious problems, like a file that doesn't match its hash, a version that isn't newer, or a listing with no name. Whether a person looks next depends on where the release comes from and where it goes. A person makes every other decision, including every rejection and every removal.
 
 These are examples, not a contract. If you're unsure about something, [ask us](/legal/contact) before you build it.
+
+## Who reviews what
+
+| Release                               | Nightly                  | Stable, beta and every other channel |
+| ------------------------------------- | ------------------------ | ------------------------------------ |
+| From GitHub Actions, unlisted project | Out once the checks pass | Out once the checks pass             |
+| From GitHub Actions, listed app       | Out once the checks pass | A person reviews it                  |
+| [Uploaded](/docs/manual-uploads)      | A person reviews it      | A person reviews it                  |
+
+Whenever a check flags something, a person looks first, whatever the channel. A first release of a listed app is usually reviewed within a day, and updates faster.
 
 ## What review looks at
 

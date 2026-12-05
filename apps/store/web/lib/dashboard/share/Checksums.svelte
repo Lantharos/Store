@@ -7,7 +7,7 @@
   const sums = $derived(`${latest}/SHA256SUMS`)
 </script>
 
-<Disclosure title="Checksums" description="SHA-256 of each file in {release.version}, for people who check what they download.">
+<Disclosure title="Checksums" description={release.version}>
   <ul class="divide-y divide-hairline">
     {#each release.artifacts as file (file.name)}
       <li class="flex items-center gap-4 px-5 py-3">
@@ -19,7 +19,7 @@
       </li>
     {/each}
     <li class="flex items-center gap-4 px-5 py-3">
-      <span class="min-w-0 flex-1 text-[15px]">All of them in one file, always for the newest release</span>
+      <span class="min-w-0 flex-1 text-[15px]">SHA256SUMS of the newest release</span>
       <CopyButton text={sums} label="Copy link" />
     </li>
   </ul>

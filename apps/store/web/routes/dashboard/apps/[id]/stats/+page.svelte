@@ -76,5 +76,4 @@
       <BarList measure={measure === "installs" ? installs : "Updates"} rows={data.platforms.map((row) => ({ label: PLATFORM_NAMES[row.platform], value: row[measure] })).sort((a, b) => b.value - a.value)} />
     </section>
   </div>
-  <p class="mt-4 px-1 text-[13px] text-ink-muted">Counted from downloads, a day at a time, through every link and feed. Schelf keeps nothing about who downloaded it.</p>
 {/if}

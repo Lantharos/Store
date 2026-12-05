@@ -94,7 +94,7 @@ function ignoredFiles(app: AppRow): ApplyResponse {
     missing_media: [],
     review: [],
     notes: [
-      "The project is managed in the dashboard, so its files were left alone. Turn on Managed in files in its settings to use them.",
+      "The project is managed in the dashboard, so its files were left alone. Choose Use the files in its settings to use them.",
     ],
     request: null,
   }

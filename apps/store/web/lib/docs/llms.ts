@@ -3,9 +3,20 @@ import { docMarkdown, docPage } from "../content/docs.ts"
 import { DOC_ORDER, DOC_SECTIONS } from "./nav.ts"
 
 const SUMMARY =
-  "Schelf delivers apps you already build in GitHub Actions: a download page that picks the right file, reviewed updates, and a listing on the Schelf store and Luft."
+  "Schelf hosts app releases and lists apps in the Schelf store and on Luft: download links that pick the right file, update feeds for Sabine, electron-updater and Tauri, and releases sent from GitHub Actions without secrets."
 
-const absolute = (markdown: string) => markdown.replaceAll("](/", `](${STORE_ORIGIN}/`)
+const INTRO = `Everything is done with the \`schelf\` command (\`bunx schelf\`) in the app's repository. Coding agents can install the Schelf skill with \`npx skills add schelf.store\`. Every page below is Markdown; [llms-full.txt](${STORE_ORIGIN}/llms-full.txt) has all of them in one file.`
+
+const markdownHref = (slug: string | undefined, anchor = "") =>
+  `${STORE_ORIGIN}/docs/${slug ?? "getting-started"}.md${anchor}`
+
+const absolute = (markdown: string) =>
+  markdown
+    .replace(
+      /\]\(\/docs(?:\/([a-z0-9-]+))?(#[a-z0-9-]+)?\)/g,
+      (_, slug, anchor) => `](${markdownHref(slug, anchor)})`,
+    )
+    .replaceAll("](/", `](${STORE_ORIGIN}/`)
 
 export function docAsMarkdown(slug: string) {
   const page = docPage(slug)
@@ -17,11 +28,11 @@ export function llmsIndex() {
   const sections = DOC_SECTIONS.map(({ title, pages }) => {
     const links = pages.map((slug) => {
       const page = docPage(slug)!
-      return `- [${page.title}](${STORE_ORIGIN}/docs/${slug}.md): ${page.description}`
+      return `- [${page.title}](${markdownHref(slug)}): ${page.description}`
     })
     return `## ${title}\n\n${links.join("\n")}`
   })
-  return `# Schelf\n\n> ${SUMMARY}\n\n${sections.join("\n\n")}\n`
+  return `# Schelf\n\n> ${SUMMARY}\n\n${INTRO}\n\n${sections.join("\n\n")}\n`
 }
 
 export function llmsFull() {
