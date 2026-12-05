@@ -19,7 +19,13 @@ import type { z } from "zod"
 import { approvalRoom, approvalUrl, createApproval } from "../approvals/store.ts"
 import { listingChanged } from "../dashboard/apps/listing.ts"
 import { db, schema } from "../db/client.ts"
-import { listingRefusal, refuseUnlistableChange, requestListing } from "../hosting/listing.ts"
+import {
+  listedOrAsking,
+  listingRefusal,
+  refuseUnlistableChange,
+  requestListing,
+  unlist,
+} from "../hosting/listing.ts"
 import { fail, failConfig } from "../lib/http.ts"
 import { recordHistory } from "../ops/events.ts"
 import { appOfManifest } from "../publishing/start.ts"
@@ -65,11 +71,7 @@ async function askToBeListed(
   result: ApplyResponse,
   asks: ApprovalAction[],
 ) {
-  if (!listing.listed) {
-    if (app.visibility === "listed")
-      result.notes.push(`${listing.file}: it's listed in the store; set listed = true to say so`)
-    return
-  }
+  if (!listing.listed) return
   const refusal = await listingRefusal(app)
   if (refusal) {
     if (app.visibility !== "listed" && !app.listingRequestedAt)
@@ -125,13 +127,18 @@ export async function applyFiles(request: Request, body: Body): Promise<ApplyRes
   const changes: ConfigChange[] = [...fromProject, ...(desired ? await listingChanges(app, desired) : [])]
   if (desired && app.pageIndexed !== desired.indexed)
     changes.push({ file: desired.file, key: "indexed", change: String(desired.indexed) })
+  const unlisting = desired !== undefined && !desired.listed && listedOrAsking(app)
+  if (unlisting) changes.push({ file: desired.file, key: "listed", change: "false" })
   const response = { app: app.id, changes, missing_media: [...missing], review: [], notes: [], request: null }
   if (missing.size || body.dry_run) return { ...response, applied: false }
 
   await allowCaller(
     caller,
     app,
-    changes.some((change) => change.file === body.schelf_toml_path || change.key === "indexed")
+    changes.some(
+      (change) =>
+        change.file === body.schelf_toml_path || change.key === "indexed" || change.key === "listed",
+    )
       ? "apps"
       : "releases",
   )
@@ -150,6 +157,7 @@ export async function applyFiles(request: Request, body: Body): Promise<ApplyRes
       .where(eq(schema.app.id, app.id)),
     ...(desired ? listingWrites(app, desired) : []),
   ])
+  if (unlisting) await unlist(app, caller.by)
   const current = (await db.query.app.findFirst({ where: eq(schema.app.id, app.id) }))!
   await Promise.all([listingChanged(current), resignApp(app.id)])
   if (changes.length)

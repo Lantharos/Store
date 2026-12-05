@@ -71,6 +71,8 @@ Listed means in the catalog, in search and in the Schelf app on Luft.
 
 Everything `schelf init` makes starts unlisted. Once a release is out, set `listed = true` and run `schelf apply`, or choose **Ask to be listed** in the project's **Settings**. A person reviews the project and its latest release. In the dashboard you can also choose **Listed** when you create an app, and it appears once its first release is approved.
 
+To take a project out, set `listed = false` and run `schelf apply`, or choose **Unlist** in its **Settings**. Its links and updates keep working.
+
 Until your publisher is [verified](/docs/verification), only open-source apps can be listed, and only with an OSI-approved `licence` in `schelf.toml` that matches the LICENSE file in the repository. Without one, an app starts unlisted, asking to list it is refused, and a listed app's releases fail the licence check.
 
 An unlisted page is hidden from search engines unless you set `indexed = true`.

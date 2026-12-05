@@ -87,6 +87,19 @@ export async function requestListing(app: AppRow, by: string) {
   recordHistory("app", app.id, "Asked to be listed", by)
 }
 
+export const listedOrAsking = (app: Pick<AppRow, "visibility" | "listingRequestedAt">) =>
+  app.visibility === "listed" || app.listingRequestedAt !== null
+
+export async function unlist(app: AppRow, by: string) {
+  if (!listedOrAsking(app)) return
+  await db
+    .update(schema.app)
+    .set({ visibility: "unlisted", listingRequestedAt: null, listingItem: null })
+    .where(eq(schema.app.id, app.id))
+  recordHistory("app", app.id, app.visibility === "listed" ? "Unlisted" : "Stopped asking to be listed", by)
+  await Promise.all([resignApp(app.id), reindexApp(app.id)])
+}
+
 export async function decideListing(
   appId: string,
   decision: { listed: boolean; by: string; reason?: string },
@@ -110,6 +123,7 @@ export async function decideListing(
 async function refuseUnlistable(appId: string) {
   const app = await db.query.app.findFirst({ where: eq(schema.app.id, appId) })
   if (!app) fail(404, "That project doesn't exist")
+  if (!app.listingRequestedAt) fail(409, "It isn't asking to be listed any more")
   const unlistable = await unlistableReason(app)
   if (unlistable) fail(409, unlistable)
 }

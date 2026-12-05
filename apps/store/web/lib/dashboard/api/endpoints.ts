@@ -53,6 +53,7 @@ export const endpoints = {
   stats: (id: string, days: number) => `${app(id)}/stats?days=${days}`,
   hosting: (id: string) => `${app(id)}/hosting`,
   listingRequest: (id: string) => `${app(id)}/listing-request`,
+  unlist: (id: string) => `${app(id)}/unlist`,
   switchUpdater: (id: string) => `${app(id)}/switch`,
   channel: (id: string, channel: string) => `${app(id)}/channels/${channel}`,
   endChannel: (id: string, channel: string) => `${app(id)}/channels/${channel}/end`,

@@ -15,9 +15,15 @@
   const file = $derived(listingFile(settings))
   const onlyParts = $derived(!app.platforms && Object.keys(app.parts).length > 0)
   let asking = $state(false)
+  let unlisting = $state(false)
+  const listedOrAsking = $derived(app.visibility === "listed" || app.listing_requested)
 
   async function askToList() {
     settings = await api.post<AppSettings>(endpoints.listingRequest(app.id))
+  }
+
+  async function unlist() {
+    settings = await api.post<AppSettings>(endpoints.unlist(app.id))
   }
 </script>
 
@@ -32,6 +38,8 @@
   >
     {#if !file && app.visibility === "unlisted" && !app.listing_requested && !onlyParts && session.can("apps")}
       <button type="button" class="button button-sm button-quiet" onclick={() => (asking = true)}>Ask to be listed</button>
+    {:else if !file && listedOrAsking && session.can("apps")}
+      <button type="button" class="button button-sm button-quiet" onclick={() => (unlisting = true)}>{app.visibility === "listed" ? "Unlist" : "Stop asking"}</button>
     {/if}
   </Row>
   {#if app.visibility === "unlisted"}
@@ -45,4 +53,8 @@
   <p class="text-[15px] leading-relaxed text-ink-soft">
     A person reviews the project and its latest release. Once listed, every release is reviewed before it goes out. Links and updates keep working throughout.
   </p>
+</Confirm>
+
+<Confirm bind:open={unlisting} title={app.visibility === "listed" ? `Unlist ${app.name}?` : "Stop asking to be listed?"} confirm={app.visibility === "listed" ? "Unlist" : "Stop asking"} onconfirm={unlist}>
+  <p class="text-[15px] leading-relaxed text-ink-soft">It leaves the store and search. Links and updates keep working.</p>
 </Confirm>

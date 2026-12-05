@@ -21,7 +21,7 @@ import { settleDomain } from "../../domains/state.ts"
 import { ensureChannel, promote } from "../../hosting/channels/channels.ts"
 import { endChannel, reopenChannel } from "../../hosting/channels/ended.ts"
 import { cancelSwitch, latestSwitch, startSwitch } from "../../hosting/channels/switches.ts"
-import { requestListing } from "../../hosting/listing.ts"
+import { requestListing, unlist } from "../../hosting/listing.ts"
 import { fail, readBody } from "../../lib/http.ts"
 import { recordHistory } from "../../ops/events.ts"
 import { appAccess, releaseAccess } from "../../publishers/access.ts"
@@ -87,6 +87,13 @@ hostingRoutes.put("/:id/domain", async (c) => {
 hostingRoutes.post("/:id/listing-request", async (c) => {
   const { app } = await appAccess(c.var.viewer, c.req.param("id"), "apps")
   await requestListing(app, c.var.viewer.name)
+  return c.json(await appSettings((await appAccess(c.var.viewer, app.id)).app))
+})
+
+hostingRoutes.post("/:id/unlist", async (c) => {
+  const { app } = await appAccess(c.var.viewer, c.req.param("id"), "apps")
+  refuseIfListingInFiles(app)
+  await unlist(app, c.var.viewer.name)
   return c.json(await appSettings((await appAccess(c.var.viewer, app.id)).app))
 })
 

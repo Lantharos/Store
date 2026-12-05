@@ -70,7 +70,9 @@ export const listingToml = z.strictObject({
   listed: z
     .boolean()
     .optional()
-    .describe("Ask to be in the catalog, search and Schelf on Luft; a person reviews the request"),
+    .describe(
+      "Ask to be in the catalog, search and Schelf on Luft, which a person reviews; false takes it out",
+    ),
   indexed: z.boolean().optional().describe("Let search engines show an unlisted project's page"),
   translations: z
     .record(
