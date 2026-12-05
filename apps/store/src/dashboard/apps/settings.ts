@@ -7,6 +7,7 @@ import {
   rollsOutGradually,
 } from "@schelf/protocol"
 import { count, desc, eq } from "drizzle-orm"
+import { listingFileOf } from "../../config/managed.ts"
 import { db, schema } from "../../db/client.ts"
 import { linkRoot } from "../../domains/links.ts"
 import { domainOf, domainState } from "../../domains/state.ts"
@@ -78,6 +79,7 @@ export async function appSettings(app: AppRow): Promise<AppSettings> {
       publisher: app.publisherId,
       publisher_slug: publisherSlug,
       visibility: app.visibility,
+      listing_declared: listingFileOf(app) !== null,
       listing_requested: app.listingRequestedAt !== null,
       updater: app.updater,
       kind: app.kind,

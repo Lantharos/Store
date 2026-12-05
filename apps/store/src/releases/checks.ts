@@ -9,7 +9,8 @@ import {
   paths,
   toolsOf,
 } from "@schelf/protocol"
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
+import { z } from "zod"
 import { db, schema } from "../db/client.ts"
 import { GitHubError, github } from "../github/api.ts"
 import { type WorkflowClaims, workflowPath } from "../github/oidc.ts"
@@ -88,6 +89,7 @@ export async function acceptChecks(releaseId: string, report: ChecksReport) {
   if (!release) fail(404, "That release doesn't exist")
   if (release.status !== "checking") fail(409, "This release isn't waiting for checks")
   await saveChecks(release, report.checks)
+  await recordFoundLicence(release.appId, report.checks)
   if (Object.keys(report.facts).length)
     await env.BUCKET.put(paths.check(release.appId, release.version, "facts"), JSON.stringify(report.facts), {
       httpMetadata: { contentType: "application/json" },
@@ -100,6 +102,21 @@ export async function acceptChecks(releaseId: string, report: ChecksReport) {
   }
   await routeRelease(release.id)
   return (await db.query.release.findFirst({ where: eq(schema.release.id, release.id) }))!.status
+}
+
+const licenceDetail = z.object({
+  declared: z.string().nullable(),
+  detected: z.array(z.object({ licence: z.string() })),
+})
+
+async function recordFoundLicence(appId: string, checks: CheckResult[]) {
+  const detail = licenceDetail.safeParse(checks.find((check) => check.name === "licence")?.detail)
+  const licence = detail.success ? (detail.data.declared ?? detail.data.detected[0]?.licence) : undefined
+  if (!licence) return
+  await db
+    .update(schema.app)
+    .set({ licence })
+    .where(and(eq(schema.app.id, appId), eq(schema.app.distribution, "open"), isNull(schema.app.licence)))
 }
 
 /** The checks workflow can die without reporting, so anything past its time limit runs again, and fails after a day. */

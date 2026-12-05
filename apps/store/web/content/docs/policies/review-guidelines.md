@@ -15,7 +15,7 @@ These are examples, not a contract. If you're unsure about something, [ask us](/
 - **Its privacy declaration.** What `[privacy]` in `schelf.toml` says about usage data, ads and AI features is what the app does.
 - **The change since last time.** For open-source apps, reviewers read the source diff since your last approved release.
 - **Where it was built.** Every file is traced to the workflow run that built it.
-- **The licence.** Apps are open source at launch: an OSI-approved or FSF-free licence, and bundled code whose licences allow it.
+- **The licence.** An OSI-approved or FSF-free licence, and bundled code whose licences allow it. An app with no licence is treated as closed source.
 
 ## What gets sent back
 

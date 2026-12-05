@@ -100,7 +100,7 @@ export function withUnopened(result: CheckResult, unopened: Unopened[]): CheckRe
 export function licenceResult(licence: LicenceFacts): CheckResult {
   const name = licence.declared ?? licence.detected[0]?.licence
   if (!name)
-    return { name: "licence", status: "warning", summary: "No licence found in the repository or the build" }
+    return { name: "licence", status: "passed", summary: "No licence, so it's treated as closed source" }
   const approval = [licence.osi && "OSI", licence.fsf && "FSF"].filter(Boolean).join(" and ")
   if (licence.conflicts.length)
     return { name: "licence", status: "warning", summary: licence.conflicts.join("; "), detail: licence }

@@ -30,7 +30,7 @@
   const uploading = $derived(page.url.pathname === `${base}/upload`)
   const tabs = $derived(
     settings.data
-      ? projectTabs(settings.data.app.kind).map((tab) => {
+      ? projectTabs(settings.data.app.kind, settings.data.app.listing_declared).map((tab) => {
           const href = `${base}${tab.path}`
           const rest = page.url.pathname.slice(base.length)
           const active = tab.path
@@ -50,8 +50,10 @@
   <div class="flex items-center gap-5"><div class="placeholder size-16 rounded-[22%]"></div><div class="placeholder h-8 w-48"></div></div>
   <div class="mt-10"><Loading /></div>
 {:else if uploading}
-  <a href={base} class="inline-flex items-center gap-1.5 text-[15px] text-ink-soft transition-colors hover:text-ink"><ArrowLeft class="size-4" />{app.name}</a>
-  <div class="mx-auto mt-8 max-w-2xl">{@render children()}</div>
+  <div class="mx-auto max-w-2xl">
+    <a href={base} class="inline-flex items-center gap-1.5 text-[15px] text-ink-soft transition-colors hover:text-ink"><ArrowLeft class="size-4" />{app.name}</a>
+    <div class="mt-6">{@render children()}</div>
+  </div>
 {:else}
   <header class="flex flex-col gap-5 sm:flex-row sm:items-center">
     <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">

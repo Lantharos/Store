@@ -4,7 +4,6 @@
   import { resource } from "#lib/dashboard/api/resource.svelte.ts"
   import { appSettings } from "#lib/dashboard/apps/context.ts"
   import { notices } from "#lib/dashboard/overview/attention.ts"
-  import DownloadLink from "#lib/dashboard/overview/DownloadLink.svelte"
   import FirstRelease from "#lib/dashboard/overview/FirstRelease.svelte"
   import Notices from "#lib/dashboard/overview/Notices.svelte"
   import ReleaseHeader from "#lib/dashboard/releases/ReleaseHeader.svelte"
@@ -53,18 +52,14 @@
         {:else}
           <div class="placeholder h-96 rounded-group"></div>
         {/if}
-
-        {#if others.length}
-          <section>
-            <h2 class="mb-2.5 px-1 font-semibold">Other releases</h2>
-            <ReleaseList appId={id} releases={others} switches={data.switches} />
-          </section>
-        {/if}
       {/if}
     </div>
 
-    <aside class="space-y-8">
-      <DownloadLink settings={data} />
-    </aside>
+    {#if others.length}
+      <aside>
+        <h2 class="mb-2.5 px-1 font-semibold">Other releases</h2>
+        <ReleaseList appId={id} releases={others} switches={data.switches} />
+      </aside>
+    {/if}
   </div>
 {/if}

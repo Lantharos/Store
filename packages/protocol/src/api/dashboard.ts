@@ -70,6 +70,7 @@ export interface DashboardApp {
   publisher_slug: string
   visibility: Visibility
   listing_requested: boolean
+  listing_declared: boolean
   updater: Updater | null
   kind: z.infer<typeof kind>
   group: ProjectGroup

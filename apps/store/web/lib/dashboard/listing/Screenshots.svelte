@@ -11,11 +11,7 @@
   import { api } from "../api/client.ts"
   import { endpoints } from "../api/endpoints.ts"
 
-  let {
-    appId,
-    screenshots = $bindable(),
-    locked,
-  }: { appId: string; screenshots: DashboardScreenshot[]; locked: boolean } = $props()
+  let { appId, screenshots = $bindable() }: { appId: string; screenshots: DashboardScreenshot[] } = $props()
 
   interface Pending {
     id: string
@@ -146,13 +142,13 @@
   aria-label="Screenshots"
   ondragover={(event) => {
     event.preventDefault()
-    over = !locked
+    over = true
   }}
   ondragleave={() => (over = false)}
   ondrop={(event) => {
     event.preventDefault()
     over = false
-    if (!locked && event.dataTransfer) add(event.dataTransfer.files)
+    if (event.dataTransfer) add(event.dataTransfer.files)
   }}
   class="rounded-2xl transition-shadow {over ? 'shadow-[0_0_0_2px_var(--accent)]' : ''}"
 >
@@ -164,7 +160,6 @@
         class="group relative overflow-hidden rounded-xl bg-well transition-[box-shadow,scale] {dragging === shot.id ? 'z-10 scale-[1.03] shadow-float' : ''}"
       >
         <img src={shot.url} alt={shot.caption ?? `Screenshot ${index + 1}`} class="pointer-events-none aspect-[16/10] w-full object-cover" draggable="false" />
-        {#if !locked}
         <div class="absolute inset-x-0 top-0 flex items-start justify-between p-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
           <button
             type="button"
@@ -180,7 +175,6 @@
             <Trash2 class="size-4" />
           </button>
         </div>
-        {/if}
         {#if index === 0}<span class="absolute bottom-1.5 left-1.5 rounded-md bg-raised/90 px-1.5 py-0.5 text-[12px] backdrop-blur">Shown first</span>{/if}
       </li>
     {/each}
@@ -189,7 +183,6 @@
         <span class="flex items-center gap-2"><LoaderCircle class="size-4 animate-spin" />Uploading</span>
       </li>
     {/each}
-    {#if !locked}
     <li>
       <FilePicker
         accept="image/png,image/jpeg,image/webp"
@@ -200,9 +193,6 @@
         <span class="flex flex-col items-center gap-1.5"><ImagePlus class="size-5" />Add screenshots</span>
       </FilePicker>
     </li>
-    {/if}
   </ul>
-  {#if !locked}
-    <p class="mt-2 text-[13px] text-ink-muted">Drag to reorder. PNG, JPEG or WebP up to 8 MB.</p>
-  {/if}
+  <p class="mt-2 text-[13px] text-ink-muted">Drag to reorder. PNG, JPEG or WebP up to 8 MB.</p>
 </div>

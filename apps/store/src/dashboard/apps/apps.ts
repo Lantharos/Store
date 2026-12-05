@@ -2,6 +2,7 @@ import { type AppSettings, type DashboardApp, DEFAULT_LOCALE, projectGroup } fro
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm"
 import { Hono } from "hono"
 import type { SignedInVars } from "../../auth/session.ts"
+import { listingFileOf } from "../../config/managed.ts"
 import { db, schema } from "../../db/client.ts"
 import { appAccess, type PublisherVars } from "../../publishers/access.ts"
 import { installsSince, mediaUrl } from "../../signing/records.ts"
@@ -70,6 +71,7 @@ publisherAppRoutes.get("/", async (c) => {
       publisher_slug: c.var.publisher.slug,
       visibility: app.visibility,
       listing_requested: app.listingRequestedAt !== null,
+      listing_declared: listingFileOf(app) !== null,
       updater: app.updater,
       kind: app.kind,
       group: projectGroup(app),

@@ -9,8 +9,6 @@
   import { api } from "../api/client.ts"
   import { endpoints } from "../api/endpoints.ts"
   import { session } from "../api/session.svelte.ts"
-  import Declared from "../files/Declared.svelte"
-  import { listingFile } from "../files/files.ts"
   import CategoryPicker from "./CategoryPicker.svelte"
   import IconField from "./IconField.svelte"
   import Preview from "./Preview.svelte"
@@ -30,7 +28,6 @@
     pt: "Portuguese",
     ja: "Japanese",
   }
-  const file = $derived(listingFile(settings))
 
   let locale = $state("en")
   let listing = $state(untrack(() => $state.snapshot(settings.listing)))
@@ -45,12 +42,10 @@
       JSON.stringify(meta) !== JSON.stringify(settings.meta),
   )
   const locales = $derived(
-    [...new Set([...Object.keys(listing), ...Object.keys(LOCALE_NAMES)])]
-      .map((code) => ({
-        value: code,
-        label: `${LOCALE_NAMES[code] ?? code}${listing[code] ? "" : " (add)"}`,
-      }))
-      .filter((option) => !file || listing[option.value]),
+    [...new Set([...Object.keys(listing), ...Object.keys(LOCALE_NAMES)])].map((code) => ({
+      value: code,
+      label: `${LOCALE_NAMES[code] ?? code}${listing[code] ? "" : " (add)"}`,
+    })),
   )
 
   function chooseLocale(code: string) {
@@ -93,22 +88,20 @@
 
 <div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
   <div class="min-w-0 space-y-12">
-    {#if file}<Declared {file} appId={settings.app.id} />{/if}
-
-    <Section title="Words" locked={!!file}>
+    <Section title="Words">
       {#snippet aside()}
         <div class="w-44"><Select value={locale} options={locales} label="Language" onchange={chooseLocale} /></div>
       {/snippet}
-      <Field label="Name" count={file ? undefined : { used: text.name.length, max: 60 }}>
+      <Field label="Name" count={{ used: text.name.length, max: 60 }}>
         <input class="field" bind:value={listing[locale]!.name} maxlength="60" />
       </Field>
-      <Field label="Summary" count={file ? undefined : { used: text.summary.length, max: 120 }}>
+      <Field label="Summary" count={{ used: text.summary.length, max: 120 }}>
         <input class="field" bind:value={listing[locale]!.summary} maxlength="120" />
       </Field>
-      <Field label="Description" hint={file ? undefined : "Markdown links and **bold** work"}>
+      <Field label="Description" hint="Markdown links and **bold** work">
         <textarea class="field min-h-48 resize-y py-3 leading-relaxed" bind:value={listing[locale]!.description} maxlength="10000"></textarea>
       </Field>
-      <Field label="Search words" hint={file ? undefined : "Separated by commas"}>
+      <Field label="Search words" hint="Separated by commas">
         <input
           class="field"
           value={text.keywords.join(", ")}
@@ -117,21 +110,21 @@
       </Field>
     </Section>
 
-    <Section title="Pictures" locked={!!file}>
-      <IconField appId={settings.app.id} bind:icon={meta.icon} name={text.name} locked={!!file} />
-      <Screenshots appId={settings.app.id} bind:screenshots locked={!!file} />
+    <Section title="Pictures">
+      <IconField appId={settings.app.id} bind:icon={meta.icon} name={text.name} />
+      <Screenshots appId={settings.app.id} bind:screenshots />
     </Section>
 
-    <Section title="Details" locked={!!file}>
-      <Field label="Categories" hint={file ? undefined : "Up to four, the first is the main one"}>
-        <CategoryPicker bind:categories={meta.categories} saved={settings.meta.categories} locked={!!file} />
+    <Section title="Details">
+      <Field label="Categories" hint="Up to four, the first is the main one">
+        <CategoryPicker bind:categories={meta.categories} saved={settings.meta.categories} />
       </Field>
       <div class="grid gap-6 sm:grid-cols-2">
         <Field label="Website"><input class="field" type="url" placeholder="https://" bind:value={meta.homepage} /></Field>
         <Field label="Help and support"><input class="field" type="url" placeholder="https://" bind:value={meta.support} /></Field>
         <Field label="Privacy policy"><input class="field" type="url" placeholder="https://" bind:value={meta.privacy_url} /></Field>
       </div>
-      <Field label="Colour" hint={file ? undefined : "Behind the app when it's featured"}>
+      <Field label="Colour" hint="Behind the app when it's featured">
         <ColorField bind:value={meta.brand_color} label="Colour" />
       </Field>
     </Section>

@@ -21,7 +21,7 @@ The person does three things themselves: signs in once, presses Approve on pages
 4. `bunx schelf check`, then `bunx schelf apply`. `check` names the file, key and allowed values of every problem and exits 1 while something must be fixed. `apply` makes the store match the files.
 5. Commit `schelf.toml`, `store` and the workflow, push, and run `gh workflow run schelf.yml`, or publish a GitHub release.
 
-The files are the source of truth: the dashboard shows what they set, read-only, unless the person switches the project to be managed in the dashboard.
+The files are the source of truth: the dashboard hides the listing editor and shows the settings read-only, unless the person switches the project to be managed in the dashboard.
 
 ## Only hosting releases
 

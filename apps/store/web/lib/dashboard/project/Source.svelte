@@ -14,6 +14,7 @@
 
   async function toggle() {
     settings = await api.put<AppSettings>(endpoints.files(settings.app.id), { ignored: !config.ignored })
+    await session.refreshApps()
   }
 </script>
 

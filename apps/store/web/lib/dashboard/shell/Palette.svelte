@@ -50,7 +50,7 @@
       })),
     )
     const sections = currentApp
-      ? projectTabs(currentApp.kind).map((tab) => ({
+      ? projectTabs(currentApp.kind, currentApp.listing_declared).map((tab) => ({
           id: `section:${tab.label}`,
           label: tab.label,
           hint: currentApp.name,

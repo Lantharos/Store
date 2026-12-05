@@ -44,7 +44,7 @@ bunx schelf check
 bunx schelf apply
 ```
 
-`check` validates both files and previews the page; each problem names the file, the key and what's allowed, and it exits 1 while something must be fixed. Editors complete both files from the schemas at [schelf.store/schemas/schelf.toml.json](/schemas/schelf.toml.json) and [schelf.store/schemas/listing.toml.json](/schemas/listing.toml.json). `apply` makes the store match the files and lists each change. The files win: the dashboard shows what they set, read-only, unless the person chooses **Manage here** in the project's settings, after which `apply` leaves it alone.
+`check` validates both files and previews the page; each problem names the file, the key and what's allowed, and it exits 1 while something must be fixed. Editors complete both files from the schemas at [schelf.store/schemas/schelf.toml.json](/schemas/schelf.toml.json) and [schelf.store/schemas/listing.toml.json](/schemas/listing.toml.json). `apply` makes the store match the files and lists each change. The files win: the dashboard hides the listing editor and shows the settings read-only, unless the person chooses **Manage here** in the project's settings, after which `apply` leaves it alone.
 
 ## 4. Publish
 

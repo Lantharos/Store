@@ -83,7 +83,7 @@
           {#if primary}
             · <a href={extension ? "/extensions" : categoryHref(primary)} class="hover:text-ink">{categoryLabel(primary)}</a>
           {/if}
-          · {app.distribution === "open" ? "Free and open source" : "Closed source"}
+          · {app.distribution === "open" && app.licence ? "Free and open source" : "Closed source"}
         </p>
       </div>
     </div>
