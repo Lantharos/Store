@@ -67,9 +67,6 @@
       {KIND_NAMES[chosen.kind]} · {bytes(chosen.size)} ·
       <button type="button" class="text-accent hover:underline" aria-expanded={others} aria-controls={panel} onclick={() => (others = !others)}>Other systems</button>
     </p>
-    {#if inSchelf && system.os === "linux"}
-      <a href={schelfLink(id)} class="text-[13px] text-ink-muted hover:text-ink sm:text-right">On Luft? Open in Schelf</a>
-    {/if}
   {:else}
     <p class="text-[15px] text-ink-soft sm:text-right">
       {name ? `Not available for ${name} yet.` : "Pick the system you'll use it on."}

@@ -88,6 +88,10 @@ export function systemsOf(platforms: Iterable<string>) {
   return ["Luft", "Linux", "Windows", "macOS", "Android"].filter((name) => names.has(name))
 }
 
+export function fileExtension(url: string) {
+  return new URL(url).pathname.match(/(\.tar)?\.[A-Za-z0-9]+$/)?.[0] ?? null
+}
+
 export function schelfLink(id: string) {
   return `schelf:app/${encodeURIComponent(id)}`
 }

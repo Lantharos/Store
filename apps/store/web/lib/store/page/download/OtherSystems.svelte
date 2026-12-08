@@ -1,16 +1,17 @@
 <script lang="ts">
   import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right"
-  import type { Artifact, ProjectFile } from "@schelf/protocol"
+  import Download from "@lucide/svelte/icons/download"
+  import type { Artifact, ProjectFile, Provenance } from "@schelf/protocol"
   import CopyButton from "../../../code/CopyButton.svelte"
   import { bytes } from "../../../format.ts"
-  import { downloadHref, groupByPlatform, KIND_NAMES } from "../../../system/artifacts.ts"
+  import { downloadHref, fileExtension, groupByPlatform, KIND_NAMES } from "../../../system/artifacts.ts"
 
   let {
     artifacts,
     parts,
     open,
     id,
-    note,
+    provenance,
     downloads,
     version,
     channel,
@@ -19,7 +20,7 @@
     parts: ProjectFile[]
     open: boolean
     id: string
-    note: string
+    provenance: Provenance
     downloads: string | null
     version: string
     channel: string
@@ -29,32 +30,38 @@
 
 <div {id} class="disclosure grid {open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}" inert={!open}>
   <div class="min-h-0 overflow-hidden">
-    <div class="mt-8 grid gap-x-8 gap-y-5 rounded-tile bg-well p-5 sm:grid-cols-2 sm:p-7 lg:grid-cols-3">
+    <div class="mt-8 grid gap-x-12 gap-y-7 sm:grid-cols-2">
       {#each groups as group (group.key)}
-        <div>
-          <p class="font-medium">{group.name}</p>
-          <ul class="mt-1.5 space-y-0.5">
+        <section>
+          <h3 class="px-3 font-medium">{group.name}</h3>
+          <ul class="mt-1.5">
             {#each group.files as file (file.url)}
-              <li>
-                <a href={downloadHref(file, downloads, version, "link" in file ? undefined : channel)} download class="group flex items-center justify-between gap-3 rounded-lg py-1 text-[15px] text-ink-soft hover:text-ink">
-                  <span class="flex items-center gap-1.5">
-                    {KIND_NAMES[file.kind]}
-                    <ArrowUpRight class="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-                  </span>
-                  <span class="text-[13px] text-ink-muted tabular">{bytes(file.size)}</span>
+              {@const name = KIND_NAMES[file.kind]}
+              {@const extension = fileExtension(file.url)}
+              <li class="group flex items-center gap-1 rounded-xl pr-1.5 transition-colors hover:bg-well">
+                <a href={downloadHref(file, downloads, version, "link" in file ? undefined : channel)} download class="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 pl-3 text-[15px]">
+                  <span class="truncate">{name}</span>
+                  {#if extension && extension.slice(1).toLowerCase() !== name.toLowerCase()}
+                    <span class="shrink-0 font-mono text-[12px] text-ink-muted">{extension}</span>
+                  {/if}
+                  <span class="ml-auto shrink-0 text-[13px] text-ink-muted tabular">{bytes(file.size)}</span>
+                  <Download class="size-4 shrink-0 text-ink-muted transition-colors group-hover:text-ink" />
                 </a>
-                <p class="flex items-center gap-2 text-[12px] text-ink-muted">
-                  <span class="min-w-0 truncate font-mono" title="SHA-256 {file.sha256}">{file.sha256.slice(0, 16)}…</span>
-                  <CopyButton text={file.sha256} label="Copy the SHA-256" compact class="h-6!" />
-                  {#if file.attestation}<a href={file.attestation} class="hover:text-ink" rel="nofollow">Provenance</a>{/if}
-                </p>
+                <CopyButton text={file.sha256} label="Copy SHA-256" compact class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100" />
               </li>
             {/each}
           </ul>
-        </div>
+        </section>
       {/each}
-      <p class="text-[13px] leading-relaxed text-ink-muted sm:col-span-full">{note}</p>
     </div>
+    {#if provenance.run}
+      <a href={provenance.run} class="mt-4 inline-flex items-center gap-1 px-3 text-[13px] text-ink-muted hover:text-ink" rel="nofollow">
+        Built on GitHub Actions
+        <ArrowUpRight class="size-3.5" />
+      </a>
+    {:else}
+      <p class="mt-4 px-3 text-[13px] text-ink-muted">Uploaded by the developer</p>
+    {/if}
   </div>
 </div>
 

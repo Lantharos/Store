@@ -55,11 +55,6 @@
     app.releases.map((release) => ({ value: release.channel, label: channelName(release.channel) })),
   )
   const hosted = $derived(app.format === "files")
-  const note = $derived(
-    latest?.provenance.origin === "github-actions"
-      ? "Every file is built on GitHub Actions and checked by Schelf."
-      : "Every file was uploaded by the developer and checked by Schelf.",
-  )
   const extension = $derived(app.kind === "extension")
   const primary = $derived(primaryCategory(app.categories))
   const artifacts = $derived(latest?.artifacts ?? [])
@@ -123,7 +118,7 @@
   {/if}
 
   {#if latest && !extension}
-    <OtherSystems {artifacts} {parts} downloads={project.downloads} version={latest.version} channel={latest.channel} open={others || unavailable} id={panel} {note} />
+    <OtherSystems {artifacts} {parts} downloads={project.downloads} version={latest.version} channel={latest.channel} open={others || unavailable} id={panel} provenance={latest.provenance} />
   {/if}
 
   {#if inviteOnly.length}
