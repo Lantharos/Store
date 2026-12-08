@@ -23,6 +23,7 @@ export const EXTENSION_PERMISSIONS = [
   "screen-effects",
   "clipboard",
   "file-actions",
+  "calendar",
 ] as const
 export const extensionPermission = z.enum(EXTENSION_PERMISSIONS, {
   error: (issue) => `${String(issue.input)} isn't a permission an extension can ask for.`,
@@ -49,6 +50,7 @@ export const EXTENSION_PERMISSION_LABELS: Record<ExtensionPermission, string> = 
   "screen-effects": "Draw over and change how your windows and the whole screen look",
   clipboard: "Copy to your clipboard",
   "file-actions": "Add to the menu of files and folders in Rover",
+  calendar: "See your calendars and add one of its own",
 }
 export const EXTENSION_HELPER_LABEL = "Runs its own program"
 export const extensionNetworkLabel = (hosts: string[]) =>

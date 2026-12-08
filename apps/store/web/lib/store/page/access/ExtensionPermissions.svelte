@@ -2,6 +2,7 @@
   import AudioLines from "@lucide/svelte/icons/audio-lines"
   import Bell from "@lucide/svelte/icons/bell"
   import BellOff from "@lucide/svelte/icons/bell-off"
+  import Calendar from "@lucide/svelte/icons/calendar"
   import Clipboard from "@lucide/svelte/icons/clipboard"
   import CloudSun from "@lucide/svelte/icons/cloud-sun"
   import Cpu from "@lucide/svelte/icons/cpu"
@@ -44,6 +45,7 @@
     "do-not-disturb": BellOff,
     clipboard: Clipboard,
     "file-actions": ListPlus,
+    calendar: Calendar,
     network: Globe,
     listen: RadioTower,
     helper: Cpu,
