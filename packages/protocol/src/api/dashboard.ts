@@ -147,7 +147,7 @@ export interface RestorableProject {
 
 export interface Channel {
   name: string
-  keep: number | null
+  keep: number
   gradual: boolean
   releases: number
   ended_into: string | null
@@ -183,7 +183,7 @@ export interface CreatedChannelToken extends ChannelToken {
   token: string
 }
 export const updateChannel = z.object({
-  keep: z.number().int().min(1).max(100).nullable().optional(),
+  keep: z.number().int().min(1).max(100).optional(),
   gradual: z.boolean().optional(),
 })
 export const endChannelRequest = z.object({ into: channelName })

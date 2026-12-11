@@ -1,7 +1,6 @@
 import {
   type ConfigChange,
-  NIGHTLY,
-  NIGHTLY_KEEP,
+  keptByDefault,
   type SchelfToml,
   toolsOf,
   UPDATER_NAMES,
@@ -118,8 +117,6 @@ function partChanges(app: AppRow, desired: DesiredProject, change: (key: string,
   }
 }
 
-const defaultKeep = (name: string) => (name === NIGHTLY ? NIGHTLY_KEEP : null)
-
 async function domainChange(
   app: AppRow,
   desired: DesiredProject,
@@ -181,9 +178,8 @@ export async function projectChanges(app: AppRow, desired: DesiredProject): Prom
   for (const name of names) {
     const row = rows.find((entry) => entry.name === name)
     const wanted = desired.channels[name] ?? {}
-    const keep = wanted.keep ?? defaultKeep(name)
-    if ((row?.keep ?? defaultKeep(name)) !== keep)
-      change(`channels.${name}.keep`, keep === null ? "keeps every release" : `keeps ${keep}`)
+    if ((row?.keep ?? null) !== (wanted.keep ?? null))
+      change(`channels.${name}.keep`, `keeps ${wanted.keep ?? keptByDefault(name)}`)
     if ((row?.gradual ?? null) !== (wanted.gradual ?? null))
       change(`channels.${name}.gradual`, String(wanted.gradual ?? "default"))
     if ((row?.inviteOnly ?? false) !== (wanted.invite_only ?? false)) {
@@ -218,7 +214,7 @@ async function settleChannels(app: AppRow, desired: DesiredProject, by: string) 
         db
           .update(schema.channel)
           .set({
-            keep: desired.channels[name]?.keep ?? defaultKeep(name),
+            keep: desired.channels[name]?.keep ?? null,
             gradual: desired.channels[name]?.gradual ?? null,
             inviteOnly: desired.channels[name]?.invite_only ?? false,
           })

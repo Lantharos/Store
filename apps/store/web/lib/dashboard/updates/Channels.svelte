@@ -17,10 +17,10 @@
 
   let { settings = $bindable() }: { settings: AppSettings } = $props()
 
-  const KEEP = [
-    { value: "all", label: "Keep every release" },
-    ...[3, 5, 10, 20, 50].map((count) => ({ value: String(count), label: `Keep the last ${count}` })),
-  ]
+  const KEEP = [1, 2, 3, 5, 10, 20, 50, 100].map((count) => ({
+    value: String(count),
+    label: `Keep the last ${count}`,
+  }))
 
   const file = $derived(schelfFile(settings))
   let ending = $state<Channel>()
@@ -60,7 +60,7 @@
       .filter(Boolean)
       .join(" ")
 
-  const change = (channel: string, changes: { keep?: number | null; gradual?: boolean }) =>
+  const change = (channel: string, changes: { keep?: number; gradual?: boolean }) =>
     attempt(async () => {
       settings = await api.patch<AppSettings>(endpoints.channel(settings.app.id, channel), changes)
     })
@@ -70,19 +70,15 @@
   {#each settings.channels as channel (channel.name)}
     <Row title={channel.name} description={describe(channel)}>
       {#if file}
-        <span class="text-[15px] text-ink-soft">{channel.gradual ? "Step by step" : "Everyone at once"}{#if channel.name !== "stable"}, {channel.keep === null ? "keeps all" : `keeps ${channel.keep}`}{/if}</span>
-      {:else}
-        {#if !channel.ended_into}
-          <label class="flex items-center gap-3 text-[15px] text-ink-soft">
-            Step by step
-            <Switch label="Roll out {channel.name} releases step by step" checked={channel.gradual} onchange={(gradual) => change(channel.name, { gradual })} />
-          </label>
-        {/if}
-        {#if channel.name !== "stable"}
-          <div class="w-56">
-            <Select label="How many {channel.name} releases to keep" value={channel.keep === null ? "all" : String(channel.keep)} options={KEEP} onchange={(value) => change(channel.name, { keep: value === "all" ? null : Number(value) })} />
-          </div>
-        {/if}
+        <span class="text-[15px] text-ink-soft">{channel.gradual ? "Step by step" : "Everyone at once"}, keeps {channel.keep}</span>
+      {:else if !channel.ended_into}
+        <label class="flex items-center gap-3 text-[15px] text-ink-soft">
+          Step by step
+          <Switch label="Roll out {channel.name} releases step by step" checked={channel.gradual} onchange={(gradual) => change(channel.name, { gradual })} />
+        </label>
+        <div class="w-56">
+          <Select label="How many {channel.name} releases to keep" value={String(channel.keep)} options={KEEP} onchange={(value) => change(channel.name, { keep: Number(value) })} />
+        </div>
       {/if}
       {#snippet below()}
         {@const manage = channel.name !== "stable" && session.can("releases") && !file}

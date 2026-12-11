@@ -27,7 +27,7 @@ ads = false
 ai = "none"
 
 [channels.nightly]
-keep = 10
+keep = 5
 ```
 
 A project Schelf only hosts files for needs very little:
@@ -87,7 +87,7 @@ Settings for one [channel](/docs/channels). A name is lowercase letters, digits 
 
 | Key           | Values                 | What it is                                                                                                                                                       |
 | ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keep`        | 1 to 100               | Keep only the newest releases. Nightly keeps 10 unless you say otherwise; other channels keep everything.                                                        |
+| `keep`        | 1 to 100               | How many of the newest releases to keep. Stable keeps 3 and other channels 2 unless you say otherwise.                                                           |
 | `gradual`     | `true` or `false`      | [Roll out](/docs/rollouts) step by step, or to everyone at once. Only stable is gradual unless you say otherwise.                                                |
 | `ended_into`  | Another channel's name | [End the channel](/docs/channels#ending-a-channel) and move its people there. Not for stable, and not into an ended or invite-only channel. Remove it to reopen. |
 | `invite_only` | `true` or `false`      | Only [invited people and download tokens](/docs/channels#invite-only-channels) get its releases. Not for stable, and only before the channel's first release.    |

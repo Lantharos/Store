@@ -3,6 +3,7 @@ import {
   channelNow,
   DEFAULT_LOCALE,
   endedChannelsOf,
+  keptByDefault,
   projectGroup,
   rollsOutGradually,
 } from "@schelf/protocol"
@@ -121,7 +122,7 @@ export async function appSettings(app: AppRow): Promise<AppSettings> {
     ),
     channels: channelNames.map((name) => ({
       name,
-      keep: channels.find((row) => row.name === name)?.keep ?? null,
+      keep: channels.find((row) => row.name === name)?.keep ?? keptByDefault(name),
       gradual: rollsOutGradually(name, channels.find((row) => row.name === name)?.gradual ?? null),
       releases: releasesIn.get(name) ?? 0,
       ended_into: ended.has(name) ? channelNow(name, ended) : null,

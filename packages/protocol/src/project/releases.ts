@@ -31,7 +31,7 @@ export type Origin = z.infer<typeof origin>
 
 export const STABLE = "stable"
 export const NIGHTLY = "nightly"
-export const NIGHTLY_KEEP = 10
+export const keptByDefault = (channel: string) => (channel === STABLE ? 3 : 2)
 export const channelName = z
   .string()
   .regex(/^[a-z][a-z0-9-]{0,19}$/, "A channel is a short lowercase name, like beta or nightly")

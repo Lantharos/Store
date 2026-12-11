@@ -18,7 +18,7 @@ gradual = true   # roll out step by step, like stable
 keep = 20        # keep the newest 20 releases
 
 [channels.nightly]
-keep = 10
+keep = 5
 ```
 
 `schelf channel list` shows them.
@@ -37,7 +37,9 @@ Promoting is refused when the channel already has that version or a newer one, a
 
 ## Keeping old releases
 
-Nightly keeps its newest 10 releases; older ones are removed, files and all. Every other channel keeps every release unless you set a limit. Set how many a channel keeps, from 1 to 100, with `keep` under `[channels.<name>]` in `schelf.toml`. The **Updates** tab offers a few sizes for channels other than stable.
+Stable keeps its newest 3 releases and every other channel its newest 2. Each time a release goes out, older ones on its channel are removed, files and all, and the signed indexes and feeds stop listing them. Set how many a channel keeps, from 1 to 100, with `keep` under `[channels.<name>]` in `schelf.toml`, or on the project's **Updates** tab. A new limit applies from the channel's next release.
+
+A few releases always stay, whatever the limit: the one the channel offers, the last one that reached everyone while a newer one rolls out, the newest one for each Luft version an extension needs, bridges, and pulled releases.
 
 ## Ending a channel
 
@@ -48,7 +50,7 @@ When a channel has done its job, set `ended_into = "stable"` (or another open ch
 - **Links keep working.** `/@beta/latest/windows`, `/@beta/latest.json` and the feeds answer with the destination, and if it has nothing for that system yet, with the ended channel's releases. Links to a specific version, like `/@beta/v/2.0.0-beta.3`, keep pointing at that version.
 - **Publishing is refused.** Publishing or promoting to an ended channel fails with a message saying where it points, whether the channel was named or came from the version, as with `2.0.0-beta.1`. Promoting a release out of an ended channel still works.
 - **It leaves the store.** The store page and the Schelf app stop offering the ended channel, so nobody new downloads it there.
-- **Old releases stay.** They remain in your history, and a channel's keep limit still applies.
+- **Old releases stay.** Nothing new goes out on it, so its releases stay as they are.
 
 A channel can't be ended while one of its releases is being checked or reviewed. If you end a channel's destination later, people follow it on to where it points now.
 

@@ -1,7 +1,6 @@
 import { recheckNamespaces } from "./dashboard/account/namespaces.ts"
 import { checkDomains } from "./domains/check.ts"
 import { rollUpDownloads } from "./downloads/rollup.ts"
-import { pruneChannels } from "./hosting/channels/channels.ts"
 import { purgeDeleted } from "./hosting/deletion.ts"
 import { receiveMail } from "./mail/receive.ts"
 import { deliverPending } from "./ops/pending.ts"
@@ -26,7 +25,6 @@ export default {
         stepRollouts(),
         restartStalledChecks(),
         checkDomains(),
-        pruneChannels(),
         resignIfRequested(),
         reindexIfRequested(),
         publishDefinitions(),

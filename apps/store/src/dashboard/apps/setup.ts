@@ -1,8 +1,6 @@
 import {
   type ChannelSettings,
   isProjectId,
-  NIGHTLY,
-  NIGHTLY_KEEP,
   type SetupFiles,
   schelfTomlFor,
   workflowFor,
@@ -21,9 +19,11 @@ export function setupFiles(
 ): SetupFiles {
   const settings = Object.fromEntries(
     channels.flatMap((row): [string, ChannelSettings][] => {
-      const keep =
-        row.keep !== (row.name === NIGHTLY ? NIGHTLY_KEEP : null) ? (row.keep ?? undefined) : undefined
-      const entry = { keep, gradual: row.gradual ?? undefined, ended_into: row.endedInto ?? undefined }
+      const entry = {
+        keep: row.keep ?? undefined,
+        gradual: row.gradual ?? undefined,
+        ended_into: row.endedInto ?? undefined,
+      }
       return Object.values(entry).some((value) => value !== undefined) ? [[row.name, entry]] : []
     }),
   )

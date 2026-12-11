@@ -6,7 +6,7 @@ import { fail } from "../../lib/http.ts"
 import { recordHistory } from "../../ops/events.ts"
 import { resignApp } from "../../signing/queue.ts"
 import type { AppRow } from "../../signing/records.ts"
-import { removeReleaseFiles } from "./channels.ts"
+import { removeReleaseFiles } from "./release-files.ts"
 
 const ON_ITS_WAY = ["checking", "in-review"] as const
 

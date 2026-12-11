@@ -1,6 +1,8 @@
 import { AUTOMATIC_REVIEWER, ROLLOUT_STEPS, SHIPPED_STATUSES } from "@schelf/protocol"
 import { and, eq, inArray, isNull } from "drizzle-orm"
 import { db, schema } from "../db/client.ts"
+import { removeReleaseFiles } from "../hosting/channels/release-files.ts"
+import { pruneChannel } from "../hosting/channels/retention.ts"
 import { noteShipped } from "../hosting/channels/switches.ts"
 import { reviewRoute } from "../hosting/scrutiny.ts"
 import { fail } from "../lib/http.ts"
@@ -98,7 +100,9 @@ export async function approve(releaseId: string, by: string, { everyone = false 
       .where(and(eq(schema.app.id, release.appId), inArray(schema.app.status, ["draft", "in-review"]))),
   ])
   if (by !== AUTOMATIC_REVIEWER) await recordDecision(release.id, "approved", by, null)
+  const pruned = await pruneChannel(release.appId, release.channel)
   await Promise.all([resignApp(release.appId), reindexApp(release.appId), noteShipped(release)])
+  await removeReleaseFiles(pruned)
   if (by !== AUTOMATIC_REVIEWER) notifyPublisher(release.id, "approved")
   return `${release.appId} ${release.version} is approved and rolling out to ${percent}%`
 }

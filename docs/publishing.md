@@ -49,7 +49,7 @@ licence = "MIT"
 repository = "alice/notes"
 
 [channels.nightly]
-keep = 10
+keep = 5
 ```
 
 `schelf.toml` is about building and publishing: the id or project address, kind, format, updater, permission file, listing folder, distribution, licence, repository, requirements, the systems every release carries, its parts, its privacy declaration, whether download links follow the rollout, and each channel's keep count, rollout and ending.
