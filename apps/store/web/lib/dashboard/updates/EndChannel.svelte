@@ -30,7 +30,7 @@
   <ul class="mt-4 space-y-2">
     <li>Everyone following {channel.name} moves to {into} on their next update check. Anyone on a newer build keeps it until {into} catches up.</li>
     <li>Its download links and update feeds keep working and answer with {into}.</li>
-    <li>Nothing new can be published to {channel.name} until you reopen it. Its old releases stay in your history.</li>
+    <li>It leaves its store page and Schelf, and nothing new can be published to it until you reopen it. Its old releases stay in your history.</li>
     {#if empty}<li class="text-ink">{into} has no releases yet, so links keep serving {channel.name}'s until it does.</li>{/if}
   </ul>
 </Confirm>

@@ -5,7 +5,7 @@ import {
   offeredReleases,
   paths,
 } from "@schelf/protocol"
-import { and, eq, inArray, or, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { auth } from "../auth/auth.ts"
 import { renewAppSession } from "../auth/session.ts"
@@ -97,7 +97,13 @@ invitedRoutes.get("/invited/projects/:publisher/:project", async (c) => {
     db
       .select({ name: schema.channel.name })
       .from(schema.channel)
-      .where(and(eq(schema.channel.appId, app.id), eq(schema.channel.inviteOnly, true))),
+      .where(
+        and(
+          eq(schema.channel.appId, app.id),
+          eq(schema.channel.inviteOnly, true),
+          isNull(schema.channel.endedInto),
+        ),
+      ),
     db.query.listing.findFirst({
       where: and(eq(schema.listing.appId, app.id), eq(schema.listing.locale, DEFAULT_LOCALE)),
     }),

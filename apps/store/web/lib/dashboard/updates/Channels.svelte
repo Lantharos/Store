@@ -12,6 +12,7 @@
   import { session } from "../api/session.svelte.ts"
   import { schelfFile } from "../files/files.ts"
   import ChannelPeople from "./ChannelPeople.svelte"
+  import DeleteChannel from "./DeleteChannel.svelte"
   import EndChannel from "./EndChannel.svelte"
 
   let { settings = $bindable() }: { settings: AppSettings } = $props()
@@ -26,6 +27,8 @@
   let endOpen = $state(false)
   let reopening = $state<Channel>()
   let reopenOpen = $state(false)
+  let deleting = $state<Channel>()
+  let deleteOpen = $state(false)
   let people = $state<string>()
   let peopleOpen = $state(false)
 
@@ -37,6 +40,11 @@
   function askToReopen(channel: Channel) {
     reopening = channel
     reopenOpen = true
+  }
+
+  function askToDelete(channel: Channel) {
+    deleting = channel
+    deleteOpen = true
   }
 
   async function reopen() {
@@ -77,17 +85,20 @@
         {/if}
       {/if}
       {#snippet below()}
-        {#if channel.invite_only && session.can("apps")}
-          <div class="flex justify-end">
-            <button type="button" class="button button-sm button-quiet" onclick={() => ((people = channel.name), (peopleOpen = true))}>People</button>
-          </div>
-        {/if}
-        {#if channel.name !== "stable" && session.can("releases") && !file}
-          <div class="flex justify-end">
-            {#if channel.ended_into}
+        {@const manage = channel.name !== "stable" && session.can("releases") && !file}
+        {@const remove = channel.name !== "stable" && session.can("apps")}
+        {#if (channel.invite_only && session.can("apps")) || manage || remove}
+          <div class="flex justify-end gap-2">
+            {#if channel.invite_only && session.can("apps")}
+              <button type="button" class="button button-sm button-quiet" onclick={() => ((people = channel.name), (peopleOpen = true))}>People</button>
+            {/if}
+            {#if manage && channel.ended_into}
               <button type="button" class="button button-sm button-quiet" onclick={() => askToReopen(channel)}>Reopen</button>
-            {:else}
+            {:else if manage}
               <button type="button" class="button button-sm button-quiet" onclick={() => end(channel)}>End channel</button>
+            {/if}
+            {#if remove}
+              <button type="button" class="button button-sm button-quiet" onclick={() => askToDelete(channel)}>Delete</button>
             {/if}
           </div>
         {/if}
@@ -99,6 +110,8 @@
 {#if people}{#key people}<ChannelPeople bind:open={peopleOpen} appId={settings.app.id} channel={people} />{/key}{/if}
 
 {#if ending}{#key ending.name}<EndChannel bind:open={endOpen} channel={ending} bind:settings />{/key}{/if}
+
+{#if deleting}{#key deleting.name}<DeleteChannel bind:open={deleteOpen} channel={deleting} bind:settings />{/key}{/if}
 
 <Confirm bind:open={reopenOpen} title="Reopen {reopening?.name}?" confirm="Reopen" onconfirm={reopen}>
   People who were moved off {reopening?.name} come back on their next update check, and you can publish to it again.

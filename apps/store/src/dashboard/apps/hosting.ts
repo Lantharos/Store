@@ -20,6 +20,7 @@ import { db, schema } from "../../db/client.ts"
 import { settleDomain } from "../../domains/state.ts"
 import { ensureChannel, promote } from "../../hosting/channels/channels.ts"
 import { endChannel, reopenChannel } from "../../hosting/channels/ended.ts"
+import { deleteChannel } from "../../hosting/channels/removal.ts"
 import { cancelSwitch, latestSwitch, startSwitch } from "../../hosting/channels/switches.ts"
 import { requestListing, unlist } from "../../hosting/listing.ts"
 import { fail, readBody } from "../../lib/http.ts"
@@ -122,6 +123,12 @@ hostingRoutes.patch("/:id/channels/:channel", async (c) => {
     .update(schema.channel)
     .set(changes)
     .where(and(eq(schema.channel.appId, app.id), eq(schema.channel.name, name)))
+  return c.json(await appSettings(app))
+})
+
+hostingRoutes.delete("/:id/channels/:channel", async (c) => {
+  const { app } = await appAccess(c.var.viewer, c.req.param("id"), "apps")
+  await deleteChannel(app, c.req.param("channel"), c.var.viewer.name)
   return c.json(await appSettings(app))
 })
 

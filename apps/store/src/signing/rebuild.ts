@@ -41,7 +41,7 @@ async function rebuildRecord(record: AppRecord) {
   if (app.status === "deleted") {
     await Promise.all([
       writeSigned({ key: paths.app(app.id), document: appIndex({ ...record, releases: [] }) }),
-      removeSabineFeeds(app.id),
+      removeStale(app.id, new Set()),
       removeToolIndexes(app, record.publisher.slug, toolsOf(app)),
     ])
     return
@@ -76,7 +76,7 @@ async function writeFeeds(record: AppRecord) {
 
 async function removeStale(id: string, kept: Set<string>) {
   const listed = await Promise.all(
-    [`${INVITED_PREFIX}index/v1/apps/${id}/`, `${INVITED_PREFIX}sabine/${id}/`, `sabine/${id}/parts/`].map(
+    [`${INVITED_PREFIX}index/v1/apps/${id}/`, `${INVITED_PREFIX}sabine/${id}/`, `sabine/${id}/`].map(
       (prefix) => env.BUCKET.list({ prefix }),
     ),
   )
@@ -84,12 +84,6 @@ async function removeStale(id: string, kept: Set<string>) {
     .flatMap((list) => list.objects.map((object) => object.key))
     .filter((key) => !kept.has(key))
   if (stale.length) await env.BUCKET.delete(stale)
-}
-
-async function removeSabineFeeds(id: string) {
-  const feeds = await env.BUCKET.list({ prefix: `sabine/${id}/` })
-  if (feeds.objects.length) await env.BUCKET.delete(feeds.objects.map((object) => object.key))
-  await removeStale(id, new Set())
 }
 
 export async function rebuildCatalog() {

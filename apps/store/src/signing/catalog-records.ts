@@ -1,5 +1,5 @@
 import { DEFAULT_LOCALE, SHIPPED_STATUSES, STABLE } from "@schelf/protocol"
-import { and, desc, eq, inArray, isNull, max, notExists } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, isNull, max, notExists, or } from "drizzle-orm"
 import { among, db, schema } from "../db/client.ts"
 import {
   type AppRecord,
@@ -65,14 +65,14 @@ function shippedReleases(ids: string[]) {
     .orderBy(desc(schema.release.approvedAt))
 }
 
-/** What the catalog shows of each app: its English listing and what's out on stable, or on its newest open channel. */
+/** What the catalog shows of each app: its English listing and what's out on stable, or on its newest channel open to everyone that hasn't ended. */
 export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> {
   if (apps.length === 0) return []
   const ids = apps.map((app) => app.id)
   const extensions = apps.filter((app) => app.kind === "extension").map((app) => app.id)
   const publisherIds = [...new Set(apps.map((app) => app.publisherId))]
-  const [publishers, listings, metas, shots, releases, newest, inviteOnly, blocked, installs] =
-    await Promise.all([
+  const [publishers, listings, metas, shots, releases, newest, closed, blocked, installs] = await Promise.all(
+    [
       db.select().from(schema.publisher).where(among(schema.publisher.id, publisherIds)),
       db
         .select()
@@ -91,17 +91,23 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
       db
         .select({ appId: schema.channel.appId, name: schema.channel.name })
         .from(schema.channel)
-        .where(and(among(schema.channel.appId, ids), eq(schema.channel.inviteOnly, true))),
+        .where(
+          and(
+            among(schema.channel.appId, ids),
+            or(eq(schema.channel.inviteOnly, true), isNotNull(schema.channel.endedInto)),
+          ),
+        ),
       blockedReleaseIds(ids),
       installsSince(ids, 30),
-    ])
-  const invited = new Set(inviteOnly.map((row) => `${row.appId} ${row.name}`))
+    ],
+  )
+  const shut = new Set(closed.map((row) => `${row.appId} ${row.name}`))
   const open = releases.filter(
     (release) =>
       !blocked.apps.has(release.appId) &&
       !blocked.releases.has(release.id) &&
       !release.bridge &&
-      !invited.has(`${release.appId} ${release.channel}`),
+      !shut.has(`${release.appId} ${release.channel}`),
   )
   const kept = [...groupBy(open, (release) => release.appId).values()].flatMap((list) => {
     const channel = list.some((release) => release.channel === STABLE) ? STABLE : list[0]!.channel

@@ -26,6 +26,7 @@ import {
   fileUrl,
   type IndexedArtifact,
   mediaUrl,
+  offeredByIndex,
   type ReleaseRow,
 } from "./records.ts"
 
@@ -54,13 +55,11 @@ const partReleases = (record: AppRecord, part: string | null) =>
     artifacts: partFiles(record, artifacts, part),
   }))
 
-const appReleases = (record: AppRecord) => partReleases(record, null)
-
 const indexable = (record: AppRecord, invitedTo?: string) =>
-  appReleases(record).filter(
-    ({ release }) =>
-      !release.bridge && (!record.inviteOnly.has(release.channel) || release.channel === invitedTo),
-  )
+  offeredByIndex(record, invitedTo).map(({ release, artifacts }) => ({
+    release,
+    artifacts: partFiles(record, artifacts, null),
+  }))
 
 export function catalogEntry(record: CatalogRecord): CatalogEntry {
   const english = englishListing(record)

@@ -28,7 +28,7 @@ export function ensureChannel(appId: string, name: string) {
     .onConflictDoNothing()
 }
 
-type Removed = { id: string; appId: string; version: string }
+export type Removed = { id: string; appId: string; version: string }
 
 /** The files of each removed version no release uses anymore, its checks and the deltas that lead to it
  * included. A promoted release shares its version's files, so they stay while either one does. */
@@ -63,23 +63,10 @@ async function versionFiles(releases: Removed[]) {
   return { folders, deltas }
 }
 
-async function removeReleases(releases: Removed[]) {
-  await db.delete(schema.release).where(
-    among(
-      schema.release.id,
-      releases.map((release) => release.id),
-    ),
-  )
+/** Removes the files of each release whose version no release uses anymore. */
+export async function removeReleaseFiles(releases: Removed[]) {
   const { folders, deltas } = await versionFiles(releases)
   await removeFiles(folders, deltas)
-  const removed = Map.groupBy(releases, (release) => release.appId)
-  for (const [appId, { length }] of removed)
-    recordHistory(
-      "app",
-      appId,
-      `Removed ${length} old release${length === 1 ? "" : "s"} past the channel's limit`,
-    )
-  return [...removed.keys()]
 }
 
 function pastTheirLimit() {
@@ -117,7 +104,21 @@ function pastTheirLimit() {
 export async function pruneChannels() {
   const past = await pastTheirLimit()
   if (!past.length) return
-  const apps = await removeReleases(past)
+  await db.delete(schema.release).where(
+    among(
+      schema.release.id,
+      past.map((release) => release.id),
+    ),
+  )
+  await removeReleaseFiles(past)
+  const removed = Map.groupBy(past, (release) => release.appId)
+  for (const [appId, { length }] of removed)
+    recordHistory(
+      "app",
+      appId,
+      `Removed ${length} old release${length === 1 ? "" : "s"} past the channel's limit`,
+    )
+  const apps = [...removed.keys()]
   await resign(...apps.map((id) => ({ type: "app" as const, id })), { type: "catalog" })
 }
 

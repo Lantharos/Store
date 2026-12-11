@@ -25,6 +25,16 @@ export interface AppRecord {
 
 export const INDEXED_RELEASES = 5
 
+/** The releases an index offers: none of an ended channel, nor a bridge, and an invite-only channel's only in its own copy. */
+export function offeredByIndex(record: AppRecord, invitedTo?: string) {
+  return record.releases.filter(
+    ({ release }) =>
+      !release.bridge &&
+      !record.endedChannels.has(release.channel) &&
+      (!record.inviteOnly.has(release.channel) || release.channel === invitedTo),
+  )
+}
+
 export function fileUrl(key: string) {
   return `${env.DOWNLOAD_URL}/${key}`
 }

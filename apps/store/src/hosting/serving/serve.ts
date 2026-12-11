@@ -269,6 +269,8 @@ async function projectResponse(request: Request, segments: string[]) {
   const channelMatch = path[0] ? CHANNEL.exec(path[0]) : null
   const named = channelMatch ? channelMatch[1]! : STABLE
   if (channelMatch) path.shift()
+  if (named !== STABLE && !project.channels.some((channel) => channel.name === named))
+    return notFound(`There's no ${named} channel`)
 
   const invited = new Set(project.channels.flatMap((channel) => (channel.inviteOnly ? [channel.name] : [])))
   const route = routeOf(project, named)

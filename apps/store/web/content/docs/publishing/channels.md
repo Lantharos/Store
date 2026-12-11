@@ -27,7 +27,7 @@ keep = 10
 
 Download links and feeds follow stable unless you name a channel: `/lantharos/raffi/@beta/latest/windows`, `/@nightly/tauri.json`, or `channel: beta` in electron-updater, which reads `beta.yml`. Sabine apps follow the channel set in `Sabine.toml`. The Schelf app installs stable releases unless someone picks another channel on the app's page.
 
-On the store page people can pick any channel that isn't invite-only. An app with nothing on stable yet offers its newest channel, so a nightly-only app can be downloaded and installed like any other.
+On the store page people can pick any channel that isn't invite-only or ended. An app with nothing on stable yet offers its newest channel, so a nightly-only app can be downloaded and installed like any other.
 
 ## Promoting
 
@@ -47,6 +47,7 @@ When a channel has done its job, set `ended_into = "stable"` (or another open ch
 - **Nobody goes backwards.** Someone on a newer build than the destination has keeps it until the destination catches up. Update feeds can't tell which version is asking, so `beta.yml` and `/@beta/tauri.json` answer with the highest version among the ended channel and its destination. Until the destination catches up, someone behind on the old channel can still get that channel's last build.
 - **Links keep working.** `/@beta/latest/windows`, `/@beta/latest.json` and the feeds answer with the destination, and if it has nothing for that system yet, with the ended channel's releases. Links to a specific version, like `/@beta/v/2.0.0-beta.3`, keep pointing at that version.
 - **Publishing is refused.** Publishing or promoting to an ended channel fails with a message saying where it points, whether the channel was named or came from the version, as with `2.0.0-beta.1`. Promoting a release out of an ended channel still works.
+- **It leaves the store.** The store page and the Schelf app stop offering the ended channel, so nobody new downloads it there.
 - **Old releases stay.** They remain in your history, and a channel's keep limit still applies.
 
 A channel can't be ended while one of its releases is being checked or reviewed. If you end a channel's destination later, people follow it on to where it points now.
@@ -54,6 +55,14 @@ A channel can't be ended while one of its releases is being checked or reviewed.
 ### Reopening
 
 Remove `ended_into`, or choose **Reopen**, to publish to it again. People who were moved come back on their next update check. electron-updater accepts a lower version from a channel it's set to, so if the destination has passed the channel's newest release, have a newer one ready.
+
+## Deleting a channel
+
+To get rid of a channel for good, like an internal one nobody uses anymore, choose **Delete** on it in the project's **Updates** tab and type its name. Owners and admins can do this, and it's recorded in the project's history.
+
+Every release on the channel goes with it, along with its files, its invitations and download tokens. A version that was also promoted to another channel keeps its files there. The channel's links and feeds answer 404 with "There's no beta channel", and it disappears from the store page, the Schelf app and the signed indexes. It can't be undone.
+
+Stable can't be deleted. Neither can a channel another one has ended into, until that one is reopened or ended elsewhere, nor one with a release that's still being checked or reviewed. A channel still named in `schelf.toml` comes back, empty, the next time you run `schelf apply`, so take it out of the file too.
 
 ## Invite-only channels
 

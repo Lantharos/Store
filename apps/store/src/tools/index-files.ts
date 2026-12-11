@@ -13,17 +13,13 @@ import {
   type Unstamped,
 } from "@schelf/protocol"
 import { partPlan } from "../publishing/parts.ts"
-import { type AppRecord, type AppRow, fileUrl } from "../signing/records.ts"
+import { type AppRecord, type AppRow, fileUrl, offeredByIndex } from "../signing/records.ts"
 import { writeSigned } from "../signing/write.ts"
 import { otherHolder, shortNames, shortState } from "./registry.ts"
 
 function toolReleases(record: AppRecord, entry: ToolEntry, invitedTo: string | undefined) {
   const plan = partPlan(record.app)
-  return record.releases
-    .filter(
-      ({ release }) =>
-        !release.bridge && (!record.inviteOnly.has(release.channel) || release.channel === invitedTo),
-    )
+  return offeredByIndex(record, invitedTo)
     .map(({ release, artifacts }) => ({
       release,
       files: artifacts.filter((artifact) => artifact.part === entry.part && offeredIn(plan, artifact)),
