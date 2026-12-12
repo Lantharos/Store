@@ -6,6 +6,7 @@ import { luftVersion } from "../sandbox/luft.ts"
 import { permissions } from "../sandbox/permissions.ts"
 import { privacy } from "../sandbox/privacy.ts"
 import { publisherSummary } from "./catalog.ts"
+import { sabineLabel } from "./sabine.ts"
 import { stamp } from "./stamp.ts"
 
 export const DEFAULT_LOCALE = "en"
@@ -57,6 +58,10 @@ export const provenance = z.object({
 })
 export type Provenance = z.infer<typeof provenance>
 
+/** What a release needs: what schelf.toml says, and the Sabine its bundles were built for. */
+export const releaseRequires = requires.extend({ sabine: sabineLabel.optional() })
+export type ReleaseRequires = z.infer<typeof releaseRequires>
+
 export const indexedRelease = z.object({
   version: z.string(),
   channel: z.string(),
@@ -66,7 +71,7 @@ export const indexedRelease = z.object({
   permissions: permissions.nullable(),
   extension: extensionAccess.nullable(),
   access,
-  requires: requires.extend({ luft: luftVersion.optional() }),
+  requires: releaseRequires.extend({ luft: luftVersion.optional() }),
   runs_in_shell: z.boolean().optional(),
   provenance,
   artifacts: z.array(artifact),

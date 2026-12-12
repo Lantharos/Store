@@ -34,7 +34,7 @@ import {
 const SABINE_CONFINES = parseSabineVersion("0.61")
 
 function confinedBySabine(release: CatalogRelease) {
-  const { major, build } = parseSabineVersion(release.requires.sabine ?? "0.0")
+  const { major, build } = parseSabineVersion(release.requires.sabine!)
   return major > SABINE_CONFINES.major || (major === SABINE_CONFINES.major && build >= SABINE_CONFINES.build)
 }
 
@@ -213,7 +213,7 @@ export function sabineFeeds(record: AppRecord, part: string | null = null): Map<
       version: release.version,
       channel: release.channel,
       published_at: String(Math.floor((release.approvedAt ?? release.createdAt).getTime() / 1000)),
-      requires_sabine: parseSabineVersion(release.requires.sabine ?? "0.0"),
+      requires_sabine: parseSabineVersion(release.requires.sabine!),
       artifacts: Object.fromEntries(
         artifacts.map((artifact) => {
           const kind = artifact.kind as SabineFeed["artifacts"][string]["kind"]

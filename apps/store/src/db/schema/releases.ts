@@ -6,7 +6,7 @@ import {
   FORMATS,
   ORIGINS,
   type Permissions,
-  type Requires,
+  type ReleaseRequires,
   SHELL_REVIEWS,
   UPDATERS,
 } from "@schelf/protocol"
@@ -37,7 +37,7 @@ export const release = sqliteTable(
     permissions: text("permissions", { mode: "json" }).$type<Permissions | null>(),
     extensionAccess: text("extension_access", { mode: "json" }).$type<ExtensionAccess | null>(),
     permissionsWidened: integer("permissions_widened", { mode: "boolean" }).notNull().default(false),
-    requires: text("requires", { mode: "json" }).$type<Requires>().notNull(),
+    requires: text("requires", { mode: "json" }).$type<ReleaseRequires>().notNull(),
     luftMinimum: text("luft_minimum"),
     status: text("status", {
       enum: [

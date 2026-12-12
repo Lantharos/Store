@@ -18,14 +18,11 @@ import { privacy } from "../sandbox/privacy.ts"
 
 export const SCHELF_TOML = "schelf.toml"
 
-const sabineVersion = z.string().regex(/^v?\d+\.\d+(\.0)?$/, "A Sabine version looks like 0.68")
-
 export const repositoryName = z
   .string()
   .regex(/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, "A repository is owner/name, like alice/notes")
 
 export const requires = z.strictObject({
-  sabine: sabineVersion.optional().describe("The oldest Sabine version the app runs on"),
   extension_api: z
     .number()
     .int()

@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { SANDBOXED_DEFAULT } from "@schelf/protocol"
 import { inspectArtifact } from "../src/inspect/index.ts"
 import { comparePermissions } from "../src/inspect/permissions.ts"
+import { newestSabine } from "../src/inspect/sabine.ts"
 import { emptyFacts, scanText } from "../src/inspect/strings.ts"
 
 const strings = `
@@ -87,4 +88,15 @@ test("Sabine's lookup of its own service isn't a Sabine app going online", async
   await rm(root, { recursive: true })
   expect(unbundled).toEqual(["api.github.com", "api.notes.app"])
   expect(bundled).toEqual(["api.notes.app"])
+})
+
+test("a Sabine bundle needs the Sabine its Sabine.toml was built for, the newest of a release's bundles", async () => {
+  const root = await mkdtemp(join(tmpdir(), "schelf-inspect-"))
+  const resources = join(root, "usr/lib/sabine/com.example.Notes/resources")
+  await mkdir(resources, { recursive: true })
+  await writeFile(join(resources, "Sabine.toml"), '[app]\nid = "com.example.Notes"\nsabine = "0.121"\n')
+  const inspection = await inspectArtifact(root, null, [])
+  await rm(root, { recursive: true })
+  expect(inspection.sabine).toBe("0.121")
+  expect(newestSabine([null, "0.119", "0.121", "0.98"])).toBe("0.121")
 })

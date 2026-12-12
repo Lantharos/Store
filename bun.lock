@@ -51,6 +51,7 @@
         "@schelf/appstream": "workspace:*",
         "@schelf/protocol": "workspace:*",
         "@schelf/runner": "workspace:*",
+        "smol-toml": "1.9.1",
       },
       "devDependencies": {
         "@types/bun": "1.4.4",

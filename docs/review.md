@@ -119,6 +119,8 @@ The permissions inspection leaves out what only looks like access: links to lice
 
 The name and icon check leaves out the publisher's own apps, and once a person approves a release despite a lookalike, later releases with the same lookalikes pass it, saying so; a new lookalike flags again.
 
+The inspection also reads `[app] sabine` from every `Sabine.toml` inside a Sabine app's bundles, the Sabine the app was built for, and the store keeps the newest as the release's `requires.sabine`, which the index and Sabine's feed carry. A Sabine release whose bundles don't say fails the inspection.
+
 Screenshots in the listing are attached so they show inline; Pult already renders image attachments.
 
 ## Triage

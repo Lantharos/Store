@@ -18,9 +18,6 @@ licence = "MIT"
 repository = "alice/notes"
 platforms = ["linux-x86_64", "linux-aarch64", "windows-x86_64", "macos-aarch64"]
 
-[requires]
-sabine = "0.70"
-
 [privacy]
 telemetry = "opt-in"
 ads = false
@@ -62,8 +59,9 @@ distribution = "proprietary"
 
 | Key             | Values                   | What it is                                                                          |
 | --------------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| `sabine`        | A version, like `"0.70"` | The oldest Sabine version the app runs on.                                          |
 | `extension_api` | A whole number, like `1` | The Luft extension API version an extension was built for. Required for extensions. |
+
+A Sabine app's release needs the Sabine it was built with, which Schelf reads from the `Sabine.toml` inside its bundles.
 
 ## `[privacy]`
 

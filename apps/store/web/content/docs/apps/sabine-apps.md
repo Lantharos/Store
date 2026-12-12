@@ -37,7 +37,7 @@ Already shipping updates from GitHub Releases? [Moving from GitHub Releases](/do
 
 ## Versions
 
-The version in `Sabine.toml` is the release's version, so to release, bump it and run the workflow. `requires.sabine` in `schelf.toml` says the oldest Sabine your app runs on.
+The version in `Sabine.toml` is the release's version, so to release, bump it and run the workflow. Schelf reads the Sabine each release needs from its bundles, so Sabine and the Schelf app only offer it to computers whose Sabine runs it.
 
 ## Code signing
 

@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { mirrorEntry } from "../files/catalog.ts"
+import { sabineLabel } from "../files/sabine.ts"
 import { type ArtifactKind, artifactKind, type Platform, platform } from "../project/platforms.ts"
 import {
   type CheckResult,
@@ -114,6 +115,8 @@ export interface CompleteResponse {
 
 export const checksReport = z.object({
   checks: z.array(checkResult).min(1),
+  /** The Sabine the release's bundles were built for, the newest when they differ. */
+  sabine: sabineLabel.nullable().default(null),
   facts: z.record(z.string(), z.unknown()).default({}),
 })
 export type ChecksReport = z.infer<typeof checksReport>

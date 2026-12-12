@@ -9,7 +9,7 @@ import {
   paths,
   toolsOf,
 } from "@schelf/protocol"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { z } from "zod"
 import { db, schema } from "../db/client.ts"
 import { GitHubError, github } from "../github/api.ts"
@@ -89,7 +89,11 @@ export async function acceptChecks(releaseId: string, report: ChecksReport) {
   const release = await db.query.release.findFirst({ where: eq(schema.release.id, releaseId) })
   if (!release) fail(404, "That release doesn't exist")
   if (release.status !== "checking") fail(409, "This release isn't waiting for checks")
-  const checks = await applyListingRule(release.appId, report.checks)
+  const checks = await recordSabine(
+    release,
+    await applyListingRule(release.appId, report.checks),
+    report.sabine,
+  )
   await saveChecks(release, checks)
   if (Object.keys(report.facts).length)
     await env.BUCKET.put(paths.check(release.appId, release.version, "facts"), JSON.stringify(report.facts), {
@@ -119,10 +123,31 @@ async function applyListingRule(appId: string, checks: CheckResult[]) {
     .returning()
   const refusal = await releaseRefusal(app!)
   if (!refusal) return checks
-  const failed: CheckResult = { name: "licence", status: "failed", summary: refusal }
-  return checks.some((check) => check.name === "licence")
-    ? checks.map((check) => (check.name === "licence" ? failed : check))
-    : [...checks, failed]
+  return replacing(checks, { name: "licence", status: "failed", summary: refusal })
+}
+
+function replacing(checks: CheckResult[], replacement: CheckResult) {
+  return checks.some((check) => check.name === replacement.name)
+    ? checks.map((check) => (check.name === replacement.name ? replacement : check))
+    : [...checks, replacement]
+}
+
+async function recordSabine(release: ReleaseRow, checks: CheckResult[], sabine: string | null) {
+  const bundle = await db.query.artifact.findFirst({
+    where: and(eq(schema.artifact.releaseId, release.id), eq(schema.artifact.format, "sabine")),
+  })
+  if (!bundle) return checks
+  if (!sabine)
+    return replacing(checks, {
+      name: "inspection",
+      status: "failed",
+      summary: "No Sabine.toml in its bundles says which Sabine they were built for",
+    })
+  await db
+    .update(schema.release)
+    .set({ requires: { ...release.requires, sabine } })
+    .where(eq(schema.release.id, release.id))
+  return checks
 }
 
 /** The checks workflow can die without reporting, so anything past its time limit runs again, and fails after a day. */
@@ -139,6 +164,7 @@ export async function restartStalledChecks(now = new Date()) {
             summary: "The checks never finished, so publish a new release",
           },
         ],
+        sabine: null,
         facts: {},
       })
       continue

@@ -32,7 +32,7 @@ export async function ship(
     format: updater === "sabine" ? "sabine" : "files",
     updater,
     manifest: "",
-    requires: {},
+    requires: updater === "sabine" ? { sabine: "0.121" } : {},
     status: status ?? (percent === 100 ? "live" : "rolling-out"),
     rolloutPercent: percent,
     approvedAt: new Date(clock),

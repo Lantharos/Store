@@ -5,6 +5,7 @@ import { githubOidcToken, mapLimit, request } from "@schelf/runner"
 import { makeDeltas } from "./deltas.ts"
 import { download } from "./download.ts"
 import { type Inspection, inspectArtifact } from "./inspect/index.ts"
+import { newestSabine } from "./inspect/sabine.ts"
 import { inspectTool, type ToolFacts } from "./inspect/tool.ts"
 import {
   diffResult,
@@ -136,7 +137,8 @@ const deltas: DeltaReport[] = await makeDeltas({
 })
 
 for (const check of checks) console.log(`${check.status.padEnd(8)} ${check.name}: ${check.summary}`)
-const report: ChecksReport = { checks, facts }
+const sabine = newestSabine(Object.values(inspections).map((inspection) => inspection.sabine))
+const report: ChecksReport = { checks, sabine, facts }
 const answer = await request<ChecksResponse>(payload.callback, {
   method: "POST",
   token: await githubOidcToken(),

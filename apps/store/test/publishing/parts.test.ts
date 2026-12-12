@@ -29,7 +29,7 @@ async function shipped(appId: string, version: string, files: [string, string | 
     origin: "oidc",
     format: "files",
     manifest: "",
-    requires: {},
+    requires: { sabine: "0.121" },
     status: "live",
     rolloutPercent: 100,
     approvedAt: new Date(),

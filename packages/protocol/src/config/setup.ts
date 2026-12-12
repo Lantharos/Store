@@ -31,12 +31,7 @@ export interface SetupInput {
 }
 
 export function schelfTomlFor(input: SetupInput) {
-  const sabine = sabineVersionOf(input)
   const permissions = input.permissions ?? (input.kind === "extension" ? EXTENSION_MANIFEST : undefined)
-  const requires = {
-    ...(sabine && { sabine: sabine.replace(/^v/, "") }),
-    ...(input.extensionApi !== undefined && { extension_api: input.extensionApi }),
-  }
   const toml = stringify({
     ...(input.project ? { project: input.project } : { id: input.id }),
     kind: input.kind,
@@ -47,7 +42,7 @@ export function schelfTomlFor(input: SetupInput) {
     ...(input.distribution && { distribution: input.distribution }),
     ...(input.licence && input.distribution !== "proprietary" && { licence: input.licence }),
     ...(input.repository && { repository: input.repository }),
-    ...(Object.keys(requires).length > 0 && { requires }),
+    ...(input.extensionApi !== undefined && { requires: { extension_api: input.extensionApi } }),
     ...(input.followRollout && { links: { follow_rollout: true } }),
     ...(input.channels && Object.keys(input.channels).length > 0 && { channels: input.channels }),
   })

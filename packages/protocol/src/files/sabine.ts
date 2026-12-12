@@ -30,6 +30,8 @@ export const sabineFeed = z.object({
 })
 export type SabineFeed = z.infer<typeof sabineFeed>
 
+export const sabineLabel = z.string().regex(/^\d+\.\d+$/, "A Sabine version looks like 0.121")
+
 export function parseSabineVersion(value: string): SabineVersion {
   const [major = 0, build = 0] = value.replace(/^v/, "").split(".").map(Number)
   return { major, build }
