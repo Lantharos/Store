@@ -23,13 +23,13 @@ In your app's repository, run:
 bunx schelf init
 ```
 
-It opens your browser to sign in, then reads `Sabine.toml` or `extension.toml`, your AppStream metadata and the git remote. Registering the app, claiming its id and trusting the repository's workflow wait for you to press **Approve** on a page it opens. Then it writes:
+It opens your browser to sign in, then reads `App.toml` or `extension.toml`, your AppStream metadata and the git remote. Registering the app, claiming its id and trusting the repository's workflow wait for you to press **Approve** on a page it opens. Then it writes:
 
 - `schelf.toml`, which says what the app is and how it's published. See the [reference](/docs/schelf-toml).
 - `store/listing.toml`, your [store page](/docs/store-page), with the icon and screenshots it found.
 - `.github/workflows/schelf.yml`, which builds the app and [publishes it](/docs/publish-action).
 
-For a Sabine app it also sets `[updates] provider = "schelf"` in `Sabine.toml`, so the app [updates itself](/docs/sabine-apps) from Schelf.
+For a Sabine app it also sets `[updates] provider = "schelf"` in `App.toml`, so the app [updates itself](/docs/sabine-apps) from Schelf.
 
 Prefer clicking? **New project** in the [dashboard](/dashboard/projects/new) does the same and shows you the files to copy.
 
@@ -58,7 +58,7 @@ For a Sabine app or an extension, open the repository's **Actions** tab, choose 
 gh workflow run schelf.yml
 ```
 
-The version comes from `Sabine.toml` or `extension.toml`, so there's nothing to tag. For an AppImage, publish a GitHub release with the AppImages attached instead.
+The version comes from `App.toml` or `extension.toml`, so there's nothing to tag. For an AppImage, publish a GitHub release with the AppImages attached instead.
 
 Then:
 
@@ -70,7 +70,7 @@ You get an email at each step, and `bunx schelf status` shows the same thing in 
 
 ## Next releases
 
-Bump the version in `Sabine.toml` or `extension.toml` and run the workflow again. `schelf init --publish-on-version-change` sets the workflow up to publish by itself whenever that version changes on your default branch.
+Bump the version in `App.toml` or `extension.toml` and run the workflow again. `schelf init --publish-on-version-change` sets the workflow up to publish by itself whenever that version changes on your default branch.
 
 ## Where to go next
 

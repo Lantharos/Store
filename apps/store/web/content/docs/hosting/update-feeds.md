@@ -18,7 +18,7 @@ Say which updater a project uses with `updater` in [schelf.toml](/docs/schelf-to
 
 ## Sabine
 
-In `Sabine.toml`, with the app id that is the app's id on Schelf:
+In `App.toml`, with the app id that is the app's id on Schelf:
 
 ```toml
 [updates]

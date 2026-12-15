@@ -83,18 +83,21 @@ test("Sabine's lookup of its own service isn't a Sabine app going online", async
   await writeFile(join(app, "notes"), "https://api.github.com/repos/\nhttps://api.notes.app/v1/sync\n")
   const hosts = async () => (await inspectArtifact(root, null, [])).strings.hosts.map((entry) => entry.value)
   const unbundled = await hosts()
-  await writeFile(join(app, "resources/Sabine.toml"), '[app]\nid = "com.example.Notes"\n')
+  await writeFile(join(app, "resources/App.toml"), '[app]\nid = "com.example.Notes"\n')
   const bundled = await hosts()
   await rm(root, { recursive: true })
   expect(unbundled).toEqual(["api.github.com", "api.notes.app"])
   expect(bundled).toEqual(["api.notes.app"])
 })
 
-test("a Sabine bundle needs the Sabine its Sabine.toml was built for, the newest of a release's bundles", async () => {
+test("a Sabine bundle needs the Sabine its App.toml names, the newest of a release's bundles", async () => {
   const root = await mkdtemp(join(tmpdir(), "schelf-inspect-"))
   const resources = join(root, "usr/lib/sabine/com.example.Notes/resources")
   await mkdir(resources, { recursive: true })
-  await writeFile(join(resources, "Sabine.toml"), '[app]\nid = "com.example.Notes"\nsabine = "0.121"\n')
+  await writeFile(
+    join(resources, "App.toml"),
+    '[app]\nid = "com.example.Notes"\n\n[sabine]\nversion = "0.121"\n',
+  )
   const inspection = await inspectArtifact(root, null, [])
   await rm(root, { recursive: true })
   expect(inspection.sabine).toBe("0.121")

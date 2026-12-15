@@ -6,10 +6,10 @@ description: Declare what your app needs, so Luft can keep it to that and people
 
 Apps on Schelf say up front what they need. People see it on your store page and before they install, in plain words: which folders, which devices, whether it uses the internet. On Luft, AppImages are held to exactly what they declare.
 
-Declarations use Luft's shared permission format: a `[sandbox]` table, in `Sabine.toml` for Sabine apps or in a `permissions.toml` next to `schelf.toml` for AppImages. Point `permissions` in [schelf.toml](/docs/schelf-toml) at the file:
+Declarations use Luft's shared permission format: a `[sandbox]` table, in `App.toml` for Sabine apps or in a `permissions.toml` next to `schelf.toml` for AppImages. Point `permissions` in [schelf.toml](/docs/schelf-toml) at the file:
 
 ```toml
-permissions = "Sabine.toml"
+permissions = "App.toml"
 ```
 
 ```toml

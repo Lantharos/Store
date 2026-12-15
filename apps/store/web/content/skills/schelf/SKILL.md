@@ -15,7 +15,7 @@ Docs, each page as Markdown: https://schelf.store/llms.txt. Read the page for a 
 ## Set up a project
 
 1. `bunx schelf login`. Prints a code and opens a page; the person confirms it. Waits until they do.
-2. `bunx schelf init --yes --wait`. Reads `Sabine.toml`, `extension.toml`, AppStream metadata, `package.json`, `src-tauri/tauri.conf.json` and the git remote, then asks the person to approve registering the project, claiming its id and trusting the repository's workflow. Pass what it can't find: `--name`, `--summary`, `--id`, `--namespace`, `--publisher <slug>`. An id under a domain needs a DNS record first: `init` prints it; run `init` again once it exists. It writes:
+2. `bunx schelf init --yes --wait`. Reads `App.toml`, `extension.toml`, AppStream metadata, `package.json`, `src-tauri/tauri.conf.json` and the git remote, then asks the person to approve registering the project, claiming its id and trusting the repository's workflow. Pass what it can't find: `--name`, `--summary`, `--id`, `--namespace`, `--publisher <slug>`. An id under a domain needs a DNS record first: `init` prints it; run `init` again once it exists. It writes:
    - `schelf.toml`: what the project is and how it's published and updated (https://schelf.store/docs/schelf-toml.md)
    - `store/listing.toml`: the store page, with any icon and screenshots it found (https://schelf.store/docs/listing-toml.md)
    - `.github/workflows/schelf.yml`: builds and publishes (https://schelf.store/docs/publish-action.md)
@@ -27,7 +27,7 @@ The files are the source of truth: while they're applied, the dashboard hides it
 
 ## Release from CI
 
-- Sabine apps and extensions: `gh workflow run schelf.yml` (optionally `-f channel=beta`). The version comes from `Sabine.toml` or `extension.toml`; bump it to release. `init --publish-on-version-change` makes the workflow run whenever that version changes on the default branch.
+- Sabine apps and extensions: `gh workflow run schelf.yml` (optionally `-f channel=beta`). The version comes from `App.toml` or `extension.toml`; bump it to release. `init --publish-on-version-change` makes the workflow run whenever that version changes on the default branch.
 - AppImages and projects (`format = "files"`): the workflow runs when a GitHub release is published, and takes its assets and tag.
 - In an existing workflow, add the action to the job that has the files, with `permissions: id-token: write, attestations: write, contents: read`:
 
@@ -47,7 +47,7 @@ Without GitHub Actions: the person makes an upload token (project Settings, or `
 
 Get the project's feed address with `bunx schelf project show`. https://schelf.store/docs/update-feeds.md
 
-- Sabine: in `Sabine.toml`, `[updates]` with `provider = "schelf"`; the Sabine app id is the Schelf app id. `init` sets this.
+- Sabine: in `App.toml`, `[updates]` with `provider = "schelf"`; the Sabine app id is the Schelf app id. `init` sets this.
 - electron-updater: in `electron-builder.yml`, `publish: { provider: generic, url: https://dl.schelf.store/<publisher>/<project>, useMultipleRangeRequest: false }`, and `updater = "electron"` in `schelf.toml`. Publish the installers, `.zip`, AppImage and `.blockmap` files; Schelf writes `latest*.yml`.
 - Tauri: in `tauri.conf.json`, `plugins.updater.endpoints = ["https://dl.schelf.store/<publisher>/<project>/tauri.json"]` with the app's `pubkey`, and `updater = "tauri"` in `schelf.toml`. Publish each bundle with its `.sig`.
 - AppImages update through the Schelf app; nothing to set up.

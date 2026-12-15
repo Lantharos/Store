@@ -26,7 +26,7 @@ Prints a code and a link, and opens the link. The person checks the code and pre
 bunx schelf init --yes --wait
 ```
 
-`init` reads `Sabine.toml`, `extension.toml`, AppStream metadata, `package.json` or `src-tauri/tauri.conf.json`, and the git remote. Pass what it can't find as options: `--name`, `--summary`, `--id`, `--namespace`, `--publisher <slug>` when the account has several, and `--publisher-name` for a first publisher. `--publish-on-version-change` makes the workflow publish whenever the version changes on the default branch, `--remove-old-workflows` removes the Sabine release workflows the new one replaces, and `--replace` writes over files that are already there.
+`init` reads `App.toml`, `extension.toml`, AppStream metadata, `package.json` or `src-tauri/tauri.conf.json`, and the git remote. Pass what it can't find as options: `--name`, `--summary`, `--id`, `--namespace`, `--publisher <slug>` when the account has several, and `--publisher-name` for a first publisher. `--publish-on-version-change` makes the workflow publish whenever the version changes on the default branch, `--remove-old-workflows` removes the Sabine release workflows the new one replaces, and `--replace` writes over files that are already there.
 
 Registering the project, claiming its id and trusting the repository's workflow are one request the person approves in the browser. `init` prints the link and opens it; with `--wait` it waits for the decision. Then it writes:
 

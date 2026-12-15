@@ -12,7 +12,7 @@ How the files and the dashboard share a project is in [Your store page](/docs/st
 #:schema https://schelf.store/schemas/schelf.toml.json
 id = "io.github.alice.Notes"
 format = "sabine"
-permissions = "Sabine.toml"
+permissions = "App.toml"
 listing = "store"
 licence = "MIT"
 repository = "alice/notes"
@@ -61,7 +61,7 @@ distribution = "proprietary"
 | --------------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | `extension_api` | A whole number, like `1` | The Luft extension API version an extension was built for. Required for extensions. |
 
-A Sabine app's release needs the Sabine it was built with, which Schelf reads from the `Sabine.toml` inside its bundles.
+A Sabine app's release needs the oldest Sabine that runs it, which Schelf reads from `[sabine] version` in the `App.toml` inside its bundles.
 
 ## `[privacy]`
 

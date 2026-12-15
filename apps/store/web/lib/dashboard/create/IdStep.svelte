@@ -34,7 +34,7 @@
 </script>
 
 <div class="space-y-6">
-  <Field label="App id" note={optional ? "Optional" : undefined} hint={optional ? "Like your appId or Tauri identifier. Fixed after the first release." : "The id in Sabine.toml. Fixed after the first release."} error={id && !valid.success ? valid.error.issues[0]?.message : null}>
+  <Field label="App id" note={optional ? "Optional" : undefined} hint={optional ? "Like your appId or Tauri identifier. Fixed after the first release." : "The id in App.toml. Fixed after the first release."} error={id && !valid.success ? valid.error.issues[0]?.message : null}>
     <input bind:value={id} class="field font-mono text-[15px]" spellcheck="false" autocomplete="off" placeholder="io.github.you.Notes" />
   </Field>
 

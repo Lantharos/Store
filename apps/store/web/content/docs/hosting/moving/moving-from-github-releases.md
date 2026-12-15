@@ -8,7 +8,7 @@ A Sabine app that updates from GitHub Releases keeps reading that feed until it'
 
 ## How it goes
 
-1. Run `bunx schelf init`. It sets `provider = "schelf"`, removes `repository` and `public_key` from `Sabine.toml`, and writes the Publish to Schelf workflow. Your old release workflow won't publish anything from now on, so `init` offers to remove it.
+1. Run `bunx schelf init`. It sets `provider = "schelf"`, removes `repository` and `public_key` from `App.toml`, and writes the Publish to Schelf workflow. Your old release workflow won't publish anything from now on, so `init` offers to remove it.
 2. Bump the version and publish it on Schelf. Download links and new installs get it as soon as it's approved.
 3. Once it's approved, tag the commit it was built from, and offer the same packages on GitHub with the handover below.
 
@@ -51,13 +51,13 @@ git tag v1.6.0 && git push origin v1.6.0
 gh workflow run handover.yml --ref v1.6.0 -f run_id=<run id>
 ```
 
-The version in the tag has to match the one in `Sabine.toml`.
+The version in the tag has to match the one in `App.toml`.
 
 ## Afterwards
 
 - Keep that GitHub release as your latest one, for as long as old copies might come back. A copy that's been switched off for months still finds it, and moves across.
 - Remove `handover.yml`. You only need it once.
-- Keep the `SABINE_UPDATE_SIGNING_KEY` secret until the handover is done, even though `Sabine.toml` no longer names a public key. Nothing else needs it after that.
+- Keep the `SABINE_UPDATE_SIGNING_KEY` secret until the handover is done, even though `App.toml` no longer names a public key. Nothing else needs it after that.
 - Point your website at [Schelf's download links](/docs/download-links).
 
 Test it before you hand over: install the old version, let it update, and check it ends up following Schelf with your settings intact.

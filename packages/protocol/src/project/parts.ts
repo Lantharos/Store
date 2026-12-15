@@ -28,7 +28,7 @@ export const partSettings = z.strictObject({
     .array(platform.extract(FILE_PLATFORMS))
     .min(1)
     .describe("The systems every release carries this part for"),
-  id: appId.optional().describe("A Sabine part's own app id, which its Sabine.toml and update feed carry"),
+  id: appId.optional().describe("A Sabine part's own app id, which its App.toml and update feed carry"),
   format: z
     .enum(PART_FORMATS)
     .optional()

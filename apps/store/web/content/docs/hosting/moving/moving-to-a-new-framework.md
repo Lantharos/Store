@@ -35,7 +35,7 @@ Test the bridge on each system before you publish it: install the old version, l
 
 ## Moving to Sabine
 
-Sabine needs a reverse-DNS app id under a namespace you've [proven](/docs/app-ids). Use the project's app id in `Sabine.toml`, and set the provider:
+Sabine needs a reverse-DNS app id under a namespace you've [proven](/docs/app-ids). Use the project's app id in `App.toml`, and set the provider:
 
 ```toml
 [updates]

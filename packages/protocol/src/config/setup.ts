@@ -7,7 +7,7 @@ import { schemaDirective } from "./schemas.ts"
 export const SCHELF_WORKFLOW = ".github/workflows/schelf.yml"
 export const SABINE_REPOSITORY = "Lantharos/Sabine"
 export const PUBLISH_ACTION = "Lantharos/Store/publish@v1"
-export const SCHELF_SABINE_VERSION = "v0.70"
+export const SCHELF_SABINE_VERSION = "v0.126"
 
 export interface SetupInput {
   id: string
@@ -55,7 +55,7 @@ const RELEASE_TRIGGER = `on:
 `
 
 const VERSION_FILES: Partial<Record<Format, string>> = {
-  sabine: "Sabine.toml",
+  sabine: "App.toml",
   "luft-extension": EXTENSION_MANIFEST,
 }
 

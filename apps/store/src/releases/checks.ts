@@ -141,7 +141,7 @@ async function recordSabine(release: ReleaseRow, checks: CheckResult[], sabine: 
     return replacing(checks, {
       name: "inspection",
       status: "failed",
-      summary: "No Sabine.toml in its bundles says which Sabine they were built for",
+      summary: "No App.toml in its bundles says which Sabine runs them",
     })
   await db
     .update(schema.release)

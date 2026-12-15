@@ -147,7 +147,7 @@ export const schelfToml = z
         context.addIssue({
           code: "custom",
           path: ["parts", name, "id"],
-          message: "A Sabine part has its own app id, the one in its Sabine.toml",
+          message: "A Sabine part has its own app id, the one in its App.toml",
         })
       if (part.updater && partFormat(part) !== "files")
         context.addIssue({

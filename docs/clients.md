@@ -56,7 +56,7 @@ No store app. People download the app from its page on schelf.store and it updat
 provider = "schelf"
 ```
 
-in `Sabine.toml`, and Sabine's service follows `https://dl.schelf.store/sabine/<id>/stable.json`, a feed in Sabine's own manifest format signed by the store key, which Sabine has built in. Sabine also checks the store's revocation list and refuses to start a blocked app. The rollout applies: the feed lists the rollout percentage and each device compares it with its own random number.
+in `App.toml`, and Sabine's service follows `https://dl.schelf.store/sabine/<id>/stable.json`, a feed in Sabine's own manifest format signed by the store key, which Sabine has built in. Sabine also checks the store's revocation list and refuses to start a blocked app. The rollout applies: the feed lists the rollout percentage and each device compares it with its own random number.
 
 `schelf init` adds the `[updates]` section for Sabine apps.
 

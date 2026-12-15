@@ -24,7 +24,7 @@ const BUDGET = 24_000
 const MANIFESTS =
   /(^|\/)(Cargo\.toml|package\.json|pyproject\.toml|go\.sum|Gemfile(\.lock)?|composer\.(json|lock))$/
 const BUILD =
-  /(^|\/)(build\.rs|Makefile|CMakeLists\.txt|[^/]+\.cmake|meson\.build|[^/]+\.gradle(\.kts)?|Dockerfile|[^/]+\.spec|Sabine\.toml|schelf\.toml|permissions\.toml|extension\.toml|AppImageBuilder\.ya?ml|electron-builder\.(json|ya?ml)|tauri\.conf\.json|[^/]+\.(sh|ps1|bat|cmd)|\.github\/.*|scripts\/.*)$/
+  /(^|\/)(build\.rs|Makefile|CMakeLists\.txt|[^/]+\.cmake|meson\.build|[^/]+\.gradle(\.kts)?|Dockerfile|[^/]+\.spec|App\.toml|schelf\.toml|permissions\.toml|extension\.toml|AppImageBuilder\.ya?ml|electron-builder\.(json|ya?ml)|tauri\.conf\.json|[^/]+\.(sh|ps1|bat|cmd)|\.github\/.*|scripts\/.*)$/
 const ASSETS = /\.(png|jpe?g|gif|webp|svg|ico|icns|bmp|ttf|otf|woff2?|mp3|ogg|wav|flac|mp4|webm|po|mo|pdf)$/i
 const URL_HOST = /\b(?:https?|wss?):\/\/([A-Za-z0-9.-]+\.[A-Za-z]{2,}|\d{1,3}(?:\.\d{1,3}){3})/g
 const INSTALL_HOOK = /"(pre|post)?install"\s*:/

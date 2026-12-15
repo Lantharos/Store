@@ -25,7 +25,7 @@ keep = 5
 
 ## Following a channel
 
-Download links and feeds follow stable unless you name a channel: `/lantharos/raffi/@beta/latest/windows`, `/@nightly/tauri.json`, or `channel: beta` in electron-updater, which reads `beta.yml`. Sabine apps follow the channel set in `Sabine.toml`. The Schelf app installs stable releases unless someone picks another channel on the app's page.
+Download links and feeds follow stable unless you name a channel: `/lantharos/raffi/@beta/latest/windows`, `/@nightly/tauri.json`, or `channel: beta` in electron-updater, which reads `beta.yml`. Sabine apps follow the channel set in `App.toml`. The Schelf app installs stable releases unless someone picks another channel on the app's page.
 
 On the store page people can pick any channel that isn't invite-only or ended. An app with nothing on stable yet offers its newest channel, so a nightly-only app can be downloaded and installed like any other.
 

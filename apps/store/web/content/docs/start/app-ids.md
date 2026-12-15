@@ -4,7 +4,7 @@ title: App ids and namespaces
 description: Every app on Schelf has a reverse-DNS id under a namespace you've proven is yours.
 ---
 
-Your app id is the same one your app already uses in `Sabine.toml`, its AppStream file and its desktop entry: a reversed domain followed by the app's name, like `com.lantharos.Wren` or `io.github.alice.Notes`. It has at least three parts, and it never changes after your first approved release, so pick one you're happy to keep.
+Your app id is the same one your app already uses in `App.toml`, its AppStream file and its desktop entry: a reversed domain followed by the app's name, like `com.lantharos.Wren` or `io.github.alice.Notes`. It has at least three parts, and it never changes after your first approved release, so pick one you're happy to keep.
 
 ## Proving a namespace
 

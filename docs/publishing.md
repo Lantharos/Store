@@ -9,11 +9,11 @@ bunx schelf init          # in the app's repository
 git add schelf.toml .github/workflows/schelf.yml && git commit -m "Publish on Schelf" && git push
 ```
 
-`schelf init` signs in through the browser, reads `Sabine.toml`, AppStream metadata and the git remote, claims the app id (proving `io.github.<user>.*` through the GitHub sign-in, or walking through a DNS proof), registers the repository and workflow as a trusted publisher, and writes the two files. Pressing **Run workflow** on _Publish to Schelf_ in the repository's Actions tab builds the app and sends it to review. Everything it does can also be done in the dashboard.
+`schelf init` signs in through the browser, reads `App.toml`, AppStream metadata and the git remote, claims the app id (proving `io.github.<user>.*` through the GitHub sign-in, or walking through a DNS proof), registers the repository and workflow as a trusted publisher, and writes the two files. Pressing **Run workflow** on _Publish to Schelf_ in the repository's Actions tab builds the app and sends it to review. Everything it does can also be done in the dashboard.
 
 ## App ids
 
-Every app and extension has a reverse-DNS id, like `com.lantharos.Wren` or `io.github.alice.Notes`. It's the same id the app uses in `Sabine.toml`, its AppStream file and its desktop entry, and it never changes after the first approved release.
+Every app and extension has a reverse-DNS id, like `com.lantharos.Wren` or `io.github.alice.Notes`. It's the same id the app uses in `App.toml`, its AppStream file and its desktop entry, and it never changes after the first approved release.
 
 A developer may only use ids under a namespace they've proven:
 
@@ -101,9 +101,9 @@ permissions:
 
 jobs:
   build:
-    uses: Lantharos/Sabine/.github/workflows/release-app.yml@v0.70
+    uses: Lantharos/Sabine/.github/workflows/release-app.yml@v0.126
     with:
-      sabine_version: v0.70
+      sabine_version: v0.126
       accept_wix_eula: true
     secrets: inherit
   publish:
@@ -122,17 +122,17 @@ jobs:
           channel: ${{ inputs.channel }}
 ```
 
-It adds **Publish to Schelf** to the repository's Actions tab, with a channel to choose. `schelf init` also offers to publish whenever the version in `Sabine.toml` (or `extension.toml`) changes on the default branch. That adds a push trigger and a small job that runs first and lets the build go ahead only when the version line changed:
+It adds **Publish to Schelf** to the repository's Actions tab, with a channel to choose. `schelf init` also offers to publish whenever the version in `App.toml` (or `extension.toml`) changes on the default branch. That adds a push trigger and a small job that runs first and lets the build go ahead only when the version line changed:
 
 ```yaml
 push:
   branches: [main]
-  paths: [Sabine.toml]
+  paths: [App.toml]
 ```
 
 ### Versions
 
-The version comes from the publish request, never from a tag. The action takes it from its `version` input, else from the release's tag when the run is for one, else from the app's manifest next to `schelf.toml`: `Sabine.toml`, `extension.toml`, `src-tauri/tauri.conf.json` or `package.json`. On the `nightly` channel it makes a version of its own from the next minor version, the time and the commit, like `0.2.0-nightly.202611030415.g1a2b3c4`, so nightlies never collide and each is newer than the last. The store refuses a version the app already has, on any channel, and a version that isn't newer than the last approved release on its channel fails the checks. It also refuses anything sent to a channel that has ended, including a version that names one, with a message saying how to reopen it.
+The version comes from the publish request, never from a tag. The action takes it from its `version` input, else from the release's tag when the run is for one, else from the app's manifest next to `schelf.toml`: `App.toml`, `extension.toml`, `src-tauri/tauri.conf.json` or `package.json`. On the `nightly` channel it makes a version of its own from the next minor version, the time and the commit, like `0.2.0-nightly.202611030415.g1a2b3c4`, so nightlies never collide and each is newer than the last. The store refuses a version the app already has, on any channel, and a version that isn't newer than the last approved release on its channel fails the checks. It also refuses anything sent to a channel that has ended, including a version that names one, with a message saying how to reopen it.
 
 Sabine's release workflow builds every package and, because the app updates from Schelf, leaves the GitHub release alone. The action reads each file's platform and package kind from the names Sabine gives them.
 
@@ -157,7 +157,7 @@ The `publish` action:
 
 ### Repositories with several apps
 
-A repository can publish several apps, each with its own `schelf.toml` in its folder. One workflow builds whichever app it's asked for, points the action at that app's file with `schelf-toml: apps/draft/schelf.toml`, and is registered as a trusted publisher of every app it publishes. Sabine's release workflow builds an app in a subfolder with `app: apps/draft`, only on the platforms it runs on with `platforms: linux-x86_64 linux-aarch64`, with the system libraries it links from `linux_packages`, and with a `version` that replaces the one in `Sabine.toml` for nightlies.
+A repository can publish several apps, each with its own `schelf.toml` in its folder. One workflow builds whichever app it's asked for, points the action at that app's file with `schelf-toml: apps/draft/schelf.toml`, and is registered as a trusted publisher of every app it publishes. Sabine's release workflow builds an app in a subfolder with `app: apps/draft`, only on the platforms it runs on with `platforms: linux-x86_64 linux-aarch64`, with the system libraries it links from `linux_packages`, and with a `version` that replaces the one in `App.toml` for nightlies.
 
 ### Publishing from a monorepo's release pipeline
 

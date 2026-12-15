@@ -59,7 +59,7 @@ function listFrom(text: string, name: string) {
 }
 
 function readManifest(folder: string) {
-  const sabine = join(LUFT, folder, "Sabine.toml")
+  const sabine = join(LUFT, folder, "App.toml")
   const extension = !existsSync(sabine)
   const text = readFileSync(extension ? join(LUFT, folder, "extension.toml") : sabine, "utf8")
   const field = (name: string) => new RegExp(`^${name} = "([^"]+)"`, "m").exec(text)?.[1]

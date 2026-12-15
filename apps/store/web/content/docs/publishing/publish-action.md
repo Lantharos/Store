@@ -50,7 +50,7 @@ The action also writes a summary to the workflow run with the result of every qu
 
 ## Versions
 
-Without a `version` input, the action uses the run's tag when it's for a tag or a release and the tag is a version, like `v1.4.0`. Otherwise it reads the version from your app's manifest next to `schelf.toml`: `Sabine.toml`, `extension.toml`, `src-tauri/tauri.conf.json`, `tauri.conf.json` or `package.json`. To release, bump that version and publish.
+Without a `version` input, the action uses the run's tag when it's for a tag or a release and the tag is a version, like `v1.4.0`. Otherwise it reads the version from your app's manifest next to `schelf.toml`: `App.toml`, `extension.toml`, `src-tauri/tauri.conf.json`, `tauri.conf.json` or `package.json`. To release, bump that version and publish.
 
 On the `nightly` channel, the action gives each build a version of its own: the next minor version, then the time and the commit, like `0.2.0-nightly.202611030415.g1a2b3c4`. Nightlies never collide, and each one is newer than the last.
 
@@ -79,13 +79,13 @@ Pass the choice on with `channel: ${{ inputs.channel }}`.
 
 ### When the version changes
 
-`schelf init --publish-on-version-change` adds this for Sabine apps and extensions. A push to your default branch that touches `Sabine.toml` (or `extension.toml`) starts the workflow, and a first job checks that the version line changed before anything is built:
+`schelf init --publish-on-version-change` adds this for Sabine apps and extensions. A push to your default branch that touches `App.toml` (or `extension.toml`) starts the workflow, and a first job checks that the version line changed before anything is built:
 
 ```yaml
 on:
   push:
     branches: [main]
-    paths: [Sabine.toml]
+    paths: [App.toml]
 
 jobs:
   version:
@@ -98,7 +98,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           git fetch --quiet --depth=1 origin "${{ github.event.before }}"
-          if git diff "${{ github.event.before }}" HEAD -- Sabine.toml | grep -q '^+version'; then echo changed=true >> "$GITHUB_OUTPUT"; fi
+          if git diff "${{ github.event.before }}" HEAD -- App.toml | grep -q '^+version'; then echo changed=true >> "$GITHUB_OUTPUT"; fi
   build:
     needs: version
     if: needs.version.outputs.changed == 'true'
@@ -159,9 +159,9 @@ permissions:
 
 jobs:
   build:
-    uses: Lantharos/Sabine/.github/workflows/release-app.yml@v0.70
+    uses: Lantharos/Sabine/.github/workflows/release-app.yml@v0.126
     with:
-      sabine_version: v0.70
+      sabine_version: v0.126
       # Building the MSI package accepts the WiX 7 licence: https://docs.firegiant.com/wix/osmf/
       accept_wix_eula: true
     secrets: inherit
