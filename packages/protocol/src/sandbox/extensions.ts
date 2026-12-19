@@ -66,7 +66,7 @@ const listenPort = z.object({ port: z.number().int().min(1).max(65535), protocol
 export type ListenPort = z.infer<typeof listenPort>
 const samePort = (a: ListenPort, b: ListenPort) => a.port === b.port && a.protocol === b.protocol
 
-export const EXTENSION_HELPER_PLATFORMS = ["luft-x86_64", "luft-aarch64"] as const
+export const EXTENSION_HELPER_PLATFORMS = ["luft-x86_64"] as const
 
 /** What an extension's manifest asks for: its permissions, whether it ships a native helper, the hosts it connects to and the ports it listens on. */
 export const extensionAccess = z.object({
