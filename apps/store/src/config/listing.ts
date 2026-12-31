@@ -7,6 +7,7 @@ import {
   type ListingText,
   type ListingToml,
   screenshotFile,
+  videoProblem,
 } from "@schelf/protocol"
 import { eq } from "drizzle-orm"
 import { db, schema } from "../db/client.ts"
@@ -56,19 +57,30 @@ function resolve(context: MediaContext, entry: string, key: string) {
 function iconKey(context: MediaContext, entry: string | undefined) {
   if (!entry) return null
   const icon = resolve(context, entry, "icon")
-  if (icon && icon.width !== icon.height)
+  if (icon?.extension === "webm")
+    context.issues.push({ file: context.file, key: "icon", message: `${entry} isn't an image` })
+  else if (icon && icon.width !== icon.height)
     context.issues.push({ file: context.file, key: "icon", message: `${entry} isn't square` })
   return icon?.key ?? null
+}
+
+function videoKey(context: MediaContext, entry: string | undefined) {
+  if (!entry) return null
+  const video = resolve(context, entry, "video")
+  if (!video) return null
+  const problem = video.extension === "webm" ? videoProblem(video) : "isn't a WebM"
+  if (problem) context.issues.push({ file: context.file, key: "video", message: `${entry} ${problem}` })
+  return video.key
 }
 
 function screenshotsOf(context: MediaContext, entries: ListingToml["screenshots"]): Shot[] {
   const shots: Shot[] = []
   for (const [position, entry] of (entries ?? []).entries()) {
-    const { file, caption, platform } = screenshotFile(entry)
+    const { file, caption, platform, scheme } = screenshotFile(entry)
     const key = `screenshots.${position}`
     const shot = resolve(context, file, key)
     if (!shot) continue
-    if (shot.svg)
+    if (shot.extension === "svg" || shot.extension === "webm")
       context.issues.push({ file: context.file, key, message: `${file}: screenshots are PNG, JPEG or WebP` })
     else if (Math.min(shot.width, shot.height) < MIN_SCREENSHOT_EDGE)
       context.issues.push({
@@ -83,6 +95,7 @@ function screenshotsOf(context: MediaContext, entries: ListingToml["screenshots"
       position,
       caption: caption ?? null,
       platform: platform ?? null,
+      scheme: scheme ?? null,
     })
   }
   return shots
@@ -114,6 +127,7 @@ export function desiredListing(listing: ListingToml, context: MediaContext): Des
       privacyUrl: listing.privacy_url ?? null,
       contentRating: listing.content_rating ?? null,
       brandColor: listing.brand_color ?? null,
+      videoKey: videoKey(context, listing.video),
     },
     screenshots: screenshotsOf(context, listing.screenshots),
     listed: listing.listed ?? false,
@@ -129,6 +143,7 @@ const META_KEYS: Record<keyof Meta, string> = {
   privacyUrl: "privacy_url",
   contentRating: "content_rating",
   brandColor: "brand_color",
+  videoKey: "video",
 }
 
 const same = (left: unknown, right: unknown) => JSON.stringify(left ?? null) === JSON.stringify(right ?? null)
@@ -158,7 +173,7 @@ export async function listingChanges(app: AppRow, desired: DesiredListing): Prom
   for (const [field, key] of Object.entries(META_KEYS) as [keyof Meta, string][])
     if (!same(meta?.[field], desired.meta[field]))
       change(key, desired.meta[field] === null || same(desired.meta[field], []) ? "cleared" : "changed")
-  const shotKey = (shot: Shot) => [shot.key, shot.caption, shot.platform]
+  const shotKey = (shot: Shot) => [shot.key, shot.caption, shot.platform, shot.scheme]
   if (!same(shots.map(shotKey), desired.screenshots.map(shotKey)))
     change("screenshots", `${desired.screenshots.length} in this order`)
   return changes

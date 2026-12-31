@@ -6,7 +6,7 @@ const FRESH_MS = 30_000
 type Listed = Unstamped<Catalog>
 
 let cached: { etag: string; checkedAt: number; catalog: Listed; byId: Map<string, CatalogEntry> } | undefined
-const EMPTY: Listed = { version: 1, generated: new Date(0).toISOString(), apps: [] }
+const EMPTY: Listed = { version: 1, generated: new Date(0).toISOString(), apps: [], featured: [] }
 
 /** The catalog's etag as of now, which changes whenever anything the store shows does. */
 export async function catalogVersion() {
@@ -26,7 +26,7 @@ export async function currentCatalog(version?: string) {
     cached.checkedAt = Date.now()
     return cached
   }
-  const catalog = object && "body" in object ? await object.json<Listed>() : EMPTY
+  const catalog = object && "body" in object ? { ...EMPTY, ...(await object.json<Listed>()) } : EMPTY
   cached = {
     etag: object?.etag ?? "",
     checkedAt: Date.now(),

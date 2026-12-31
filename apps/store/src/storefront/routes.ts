@@ -97,7 +97,7 @@ storefrontRoutes.get("/search", async (c) => {
 
 storefrontRoutes.get("/featured", async (c) => {
   const query = readQuery(c, featuredQuery)
-  const { catalog } = await currentCatalog()
+  const { byId, catalog } = await currentCatalog()
   const apps = catalog.apps.filter((entry) => visible(entry, query.platform, undefined))
   const byUpdated = [...apps].sort((left, right) => right.updated.localeCompare(left.updated))
   const categories = new Map<string, number>()
@@ -118,6 +118,10 @@ storefrontRoutes.get("/featured", async (c) => {
   ]
   c.header("cache-control", PUBLIC_CACHE)
   return c.json({
+    featured: catalog.featured
+      .map((id) => byId.get(id)!)
+      .filter((entry) => visible(entry, query.platform, undefined))
+      .slice(0, SECTION_SIZE),
     sections: sections.filter((section) => section.apps.length),
     categories: [...categories]
       .map(([name, count]) => ({ name, count }))

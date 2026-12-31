@@ -12,6 +12,7 @@ import {
 import { and, desc, eq, isNull } from "drizzle-orm"
 import { among, db, schema } from "../db/client.ts"
 import { inParallel } from "../lib/parallel.ts"
+import { featured } from "../storefront/featured.ts"
 import { removeToolIndexes, writeToolIndexes } from "../tools/index-files.ts"
 import { loadCatalogApps } from "./catalog-records.ts"
 import { appIndex, catalogEntry, mirrorCatalogEntry, sabineFeeds, sabineParts } from "./documents.ts"
@@ -92,10 +93,14 @@ export async function rebuildCatalog() {
     .from(schema.app)
     .where(and(eq(schema.app.status, "published"), eq(schema.app.visibility, "listed")))
   const records = await loadCatalogApps(listed)
+  const now = new Date()
+  const apps = records.map(catalogEntry).sort((left, right) => right.installs_30d - left.installs_30d)
+  const added = new Map(listed.map((app) => [app.id, app.createdAt]))
   const catalog: Unstamped<Catalog> = {
     version: 1,
-    generated: new Date().toISOString(),
-    apps: records.map(catalogEntry).sort((left, right) => right.installs_30d - left.installs_30d),
+    generated: now.toISOString(),
+    apps,
+    featured: featured(apps, added, now),
   }
   await writeSigned({ key: paths.catalog, document: catalog })
 }

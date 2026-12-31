@@ -31,6 +31,7 @@ export interface FeaturedSection {
   apps: CatalogEntry[]
 }
 export interface FeaturedResponse {
+  featured: CatalogEntry[]
   sections: FeaturedSection[]
   categories: { name: string; count: number }[]
 }

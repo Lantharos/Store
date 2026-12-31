@@ -21,7 +21,7 @@ categories = ["Office", "Utility"]
 homepage = "https://example.com/notes"
 support = "https://example.com/notes/help"
 icon = "icon.svg"
-screenshots = ["screenshots/editor.png", { file = "screenshots/dark.png", caption = "In the dark" }]
+screenshots = ["screenshots/editor.png", { file = "screenshots/dark.png", scheme = "dark" }]
 listed = true
 ```
 
@@ -51,6 +51,7 @@ A project without a `listing` folder keeps the page the dashboard has, and the *
 
 - **Icon:** square, as SVG, or as PNG, JPEG or WebP of at least 256 pixels (512 or more looks sharp everywhere).
 - **Screenshots:** up to 8, as PNG, JPEG or WebP, at least 640 pixels on each side, in the order they're shown. `schelf check` warns with fewer than two.
+- **Video:** a WebM of up to 30 seconds and 8 MB, which plays without sound when you're featured.
 
 [Luft extensions](/docs/luft-extensions#icon-and-picture) are shown wide, from their first screenshot.
 
@@ -76,6 +77,12 @@ To take a project out, set `listed = false` and run `schelf apply`, or choose **
 Until your publisher is [verified](/docs/verification), only open-source apps can be listed, and only with an OSI-approved `licence` in `schelf.toml` that matches the LICENSE file in the repository. Without one, an app starts unlisted, asking to list it is refused, and a listed app's releases fail the licence check.
 
 An unlisted page is hidden from search engines unless you set `indexed = true`.
+
+## Being featured
+
+The front page of schelf.store and of Schelf on Luft changes every Monday, by itself. Anything listed can be there once it has an icon, a screenshot or a video, and a stable release. Installs over the last 30 days count, and so do being new, having a recent release and having a video. Apps for different things take turns, so it isn't the same few every week. Nobody can pay or ask to be there.
+
+Your `brand_color` is the background, with your summary and first screenshot or `video` on it.
 
 ## What still goes to review
 

@@ -38,6 +38,7 @@ export const endpoints = {
   listing: (id: string, locale: string) => `${app(id)}/listing/${locale}`,
   meta: (id: string) => `${app(id)}/meta`,
   icon: (id: string) => `${app(id)}/icon`,
+  video: (id: string) => `${app(id)}/video`,
   screenshots: (id: string) => `${app(id)}/screenshots`,
   screenshot: (id: string, shot: string) => `${app(id)}/screenshots/${shot}`,
   screenshotOrder: (id: string) => `${app(id)}/screenshots/order`,

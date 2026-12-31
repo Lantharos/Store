@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers"
-import { MAX_MEDIA_BYTES, paths, rasterIcon, sha256Hex, sniffImage } from "@schelf/protocol"
+import { MAX_MEDIA_BYTES, paths, rasterIcon, sha256Hex, sniffImage, sniffVideo } from "@schelf/protocol"
 import { fail } from "../lib/http.ts"
 import type { AppRow } from "../signing/records.ts"
 
@@ -10,7 +10,9 @@ export interface StoredMedia {
   key: string
   width: number
   height: number
-  svg: boolean
+  extension: string
+  /** How long a video is. */
+  seconds: number
 }
 
 export async function storedMedia(app: AppRow): Promise<Map<string, StoredMedia>> {
@@ -24,7 +26,8 @@ export async function storedMedia(app: AppRow): Promise<Map<string, StoredMedia>
       key: object.key,
       width: Number(size.width),
       height: Number(size.height),
-      svg: extension === "svg",
+      extension: extension!,
+      seconds: Number(size.seconds ?? 0),
     })
   }
   return found
@@ -40,16 +43,21 @@ async function storeRaster(key: string, svg: Uint8Array) {
 export async function receiveMedia(app: AppRow, hash: string, request: Request) {
   if (!HASH.test(hash)) fail(404, "Not found")
   const length = Number(request.headers.get("content-length"))
-  if (!length || length > MAX_MEDIA_BYTES) fail(413, "Images can be up to 8 MB")
+  if (!length || length > MAX_MEDIA_BYTES) fail(413, "Images and videos can be up to 8 MB")
   const bytes = new Uint8Array(await request.arrayBuffer())
-  if ((await sha256Hex(bytes)) !== hash) fail(422, "The image doesn't match its SHA-256")
-  const image = sniffImage(bytes, true)
-  if (!image) fail(422, "Send a PNG, JPEG, WebP or SVG")
-  const key = paths.media(app.id, hash, image.extension)
+  if ((await sha256Hex(bytes)) !== hash) fail(422, "The file doesn't match its SHA-256")
+  const video = sniffVideo(bytes)
+  const media = video ?? sniffImage(bytes, true)
+  if (!media) fail(422, "Send a PNG, JPEG, WebP, SVG or WebM")
+  const key = paths.media(app.id, hash, media.extension)
   await env.BUCKET.put(key, bytes, {
-    httpMetadata: { contentType: image.type, cacheControl: IMMUTABLE },
-    customMetadata: { width: String(image.width), height: String(image.height) },
+    httpMetadata: { contentType: media.type, cacheControl: IMMUTABLE },
+    customMetadata: {
+      width: String(media.width),
+      height: String(media.height),
+      ...(video && { seconds: String(video.seconds) }),
+    },
   })
-  if (image.extension === "svg") await storeRaster(key, bytes)
+  if (media.extension === "svg") await storeRaster(key, bytes)
   return { key }
 }

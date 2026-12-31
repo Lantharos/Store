@@ -9,7 +9,7 @@ const MIN_CATEGORY_SIZE = 2
 export async function load({ locals, setHeaders }) {
   setHeaders({ "cache-control": STOREFRONT_CACHE })
   const home = await featured(locals.system)
-  const heroApps = (home.sections[0]?.apps ?? []).slice(0, HERO)
+  const heroApps = home.featured.slice(0, HERO)
   const pages = await Promise.all(heroApps.map((app) => appPage(app.id)))
   const hero = heroApps.map((app, index) => {
     const detail = pages[index]!.app
@@ -18,6 +18,7 @@ export async function load({ locals, setHeaders }) {
       brand: detail.brand_color,
       blurb: firstParagraph(detail.listing.en!.description) || null,
       screenshot: detail.screenshots[0] ?? null,
+      video: detail.video,
     }
   })
   const shown = new Set(hero.map(({ app }) => app.id))

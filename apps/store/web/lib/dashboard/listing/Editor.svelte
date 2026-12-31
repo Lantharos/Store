@@ -14,6 +14,7 @@
   import Preview from "./Preview.svelte"
   import Screenshots from "./Screenshots.svelte"
   import Section from "./Section.svelte"
+  import VideoField from "./VideoField.svelte"
 
   let { settings, onsaved }: { settings: AppSettings; onsaved: (settings: AppSettings) => void } = $props()
 
@@ -65,7 +66,7 @@
 
   const save = () =>
     saving.run(async () => {
-      const { icon: _icon, ...metaChanges } = meta
+      const { icon: _icon, video: _video, ...metaChanges } = meta
       const [saved] = await Promise.all([
         ...changedLocales().map((code) =>
           api.put<AppSettings>(endpoints.listing(settings.app.id, code), listing[code]),
@@ -113,6 +114,7 @@
     <Section title="Pictures">
       <IconField appId={settings.app.id} bind:icon={meta.icon} name={text.name} />
       <Screenshots appId={settings.app.id} bind:screenshots />
+      <VideoField appId={settings.app.id} bind:video={meta.video} />
     </Section>
 
     <Section title="Details">

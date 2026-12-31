@@ -10,6 +10,7 @@
     brand,
     blurb,
     screenshot,
+    video,
     large = false,
     order = 0,
   }: {
@@ -17,9 +18,20 @@
     brand: string | null
     blurb: string | null
     screenshot: Screenshot | null
+    video: string | null
     large?: boolean
     order?: number
   } = $props()
+
+  function playWhenSeen(player: HTMLVideoElement) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)")
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (entry!.isIntersecting && !still.matches) void player.play()
+      else player.pause()
+    })
+    watcher.observe(player)
+    return () => watcher.disconnect()
+  }
 
   const shot = $derived.by(() => {
     if (!screenshot) return null
@@ -34,7 +46,7 @@
   style:--order={order}
   class="tile enter group relative flex flex-col overflow-hidden rounded-tile bg-(--tile) text-(--tile-ink) {large
     ? 'min-h-[22rem] p-6 pb-0 sm:p-9 sm:pb-0'
-    : screenshot
+    : screenshot || video
       ? 'p-6 pb-0 sm:p-7 sm:pb-0 lg:[contain:size]'
       : 'p-6 sm:p-7'}"
 >
@@ -48,7 +60,18 @@
       <span class="button shrink-0 bg-(--tile-button) text-(--tile-button-ink) {large ? '' : 'button-sm'}">Get</span>
     {/if}
   </div>
-  {#if shot}
+  {#if video}
+    <video
+      {@attach playWhenSeen}
+      src={video}
+      poster={shot ? thumbnail(shot.url, shot.width, shot.height) : undefined}
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      class="shot aspect-[16/10] w-full translate-y-3 rounded-b-none object-cover {large ? 'mt-8' : 'mt-6'}"
+    ></video>
+  {:else if shot}
     <img
       src={thumbnail(shot.url, shot.width, shot.height)}
       srcset={thumbnailSet(shot.url, shot.width, shot.height)}

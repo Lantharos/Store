@@ -22,7 +22,7 @@ export const applyRequest = z.object({
   listing_toml: z.string().max(60_000).optional(),
   media: z
     .array(configMedia)
-    .max(MAX_SCREENSHOTS + 1)
+    .max(MAX_SCREENSHOTS + 2)
     .default([]),
   dry_run: z.boolean().default(false),
   host: z.string().trim().max(100).optional(),

@@ -21,11 +21,11 @@
 <div class="page">
   {#if lead}
     <section aria-label="Featured" class="mt-4 grid gap-4 sm:mt-6 lg:grid-cols-[1.35fr_1fr] lg:gap-5">
-      <FeaturedTile app={lead.app} brand={lead.brand} blurb={lead.blurb} screenshot={lead.screenshot} large />
+      <FeaturedTile app={lead.app} brand={lead.brand} blurb={lead.blurb} screenshot={lead.screenshot} video={lead.video} large />
       {#if rest.length}
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 lg:gap-5">
           {#each rest as tile, index (tile.app.id)}
-            <FeaturedTile app={tile.app} brand={tile.brand} blurb={tile.blurb} screenshot={tile.screenshot} order={index + 1} />
+            <FeaturedTile app={tile.app} brand={tile.brand} blurb={tile.blurb} screenshot={tile.screenshot} video={tile.video} order={index + 1} />
           {/each}
         </div>
       {/if}

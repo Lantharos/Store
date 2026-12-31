@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { scheme } from "../config/listing-toml.ts"
 import { requires } from "../config/schelf-toml.ts"
 import { access, artifactKind, distribution, format, kind, platform } from "../project/platforms.ts"
 import { extensionAccess } from "../sandbox/extensions.ts"
@@ -25,6 +26,7 @@ export const screenshot = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   caption: z.string().nullable(),
+  scheme: scheme.nullable(),
 })
 export type Screenshot = z.infer<typeof screenshot>
 
@@ -88,6 +90,7 @@ export const appIndex = stamp.extend({
   listing: z.record(z.string(), listingText),
   icon: z.string().nullable(),
   screenshots: z.array(screenshot),
+  video: z.string().nullable(),
   categories: z.array(z.string()),
   homepage: z.string().nullable(),
   support: z.string().nullable(),

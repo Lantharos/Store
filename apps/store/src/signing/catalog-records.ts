@@ -21,6 +21,7 @@ export type CatalogArtifact = Pick<ArtifactRow, "part" | "platform" | "format" |
 export interface CatalogRecord
   extends Pick<AppRecord, "app" | "publisher" | "listing" | "meta" | "installs30d"> {
   art: string | null
+  artDark: string | null
   updated: Date
   /** Stable's releases, or the newest open channel's when nothing is out on stable. */
   offered: { release: CatalogRelease; artifacts: CatalogArtifact[] }[]
@@ -69,7 +70,6 @@ function shippedReleases(ids: string[]) {
 export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> {
   if (apps.length === 0) return []
   const ids = apps.map((app) => app.id)
-  const extensions = apps.filter((app) => app.kind === "extension").map((app) => app.id)
   const publisherIds = [...new Set(apps.map((app) => app.publisherId))]
   const [publishers, listings, metas, shots, releases, newest, closed, blocked, installs] = await Promise.all(
     [
@@ -79,13 +79,15 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
         .from(schema.listing)
         .where(and(among(schema.listing.appId, ids), eq(schema.listing.locale, DEFAULT_LOCALE))),
       db.select().from(schema.listingMeta).where(among(schema.listingMeta.appId, ids)),
-      extensions.length
-        ? db
-            .select({ appId: schema.screenshot.appId, key: schema.screenshot.key })
-            .from(schema.screenshot)
-            .where(among(schema.screenshot.appId, extensions))
-            .orderBy(desc(schema.screenshot.position))
-        : [],
+      db
+        .select({
+          appId: schema.screenshot.appId,
+          key: schema.screenshot.key,
+          scheme: schema.screenshot.scheme,
+        })
+        .from(schema.screenshot)
+        .where(among(schema.screenshot.appId, ids))
+        .orderBy(schema.screenshot.position),
       shippedReleases(ids),
       newestShipped(ids),
       db
@@ -139,17 +141,21 @@ export async function loadCatalogApps(apps: AppRow[]): Promise<CatalogRecord[]> 
   const publisherById = new Map(publishers.map((publisher) => [publisher.id, publisher]))
   const listingsByApp = groupBy(listings, (row) => row.appId)
   const metaByApp = new Map(metas.map((meta) => [meta.appId, meta]))
-  const artByApp = new Map(shots.map((shot) => [shot.appId, shot.key]))
+  const shotsByApp = groupBy(shots, (shot) => shot.appId)
   const newestByApp = new Map(newest.map((row) => [row.appId, row.approvedAt]))
   const offeredByApp = groupBy(kept, (release) => release.appId)
   return apps.map((app) => {
     const publisher = publisherById.get(app.publisherId)!
+    const pictures = shotsByApp.get(app.id) ?? []
+    const dark = pictures.find((shot) => shot.scheme === "dark")
+    const art = pictures.find((shot) => shot.scheme !== "dark") ?? dark
     return {
       app,
       publisher: { name: publisher.name, slug: publisher.slug, verified: publisher.verifiedAt !== null },
       listing: listingsByApp.get(app.id) ?? [],
       meta: metaByApp.get(app.id) ?? null,
-      art: artByApp.get(app.id) ?? null,
+      art: art?.key ?? null,
+      artDark: dark?.key ?? null,
       updated: (!blocked.apps.has(app.id) && newestByApp.get(app.id)) || app.createdAt,
       offered: (offeredByApp.get(app.id) ?? []).map((release) => ({
         release,

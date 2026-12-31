@@ -5,6 +5,9 @@ export const LISTING_TOML = "listing.toml"
 export const MAX_CATEGORIES = 4
 export const MAX_SCREENSHOTS = 8
 export const MAX_KEYWORDS = 20
+export const MIN_VIDEO_EDGE = 360
+export const MAX_VIDEO_EDGE = 1920
+export const MAX_VIDEO_SECONDS = 30
 export const NAME_LIMIT = 60
 export const SUMMARY_LIMIT = 120
 export const LOCALE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
@@ -35,12 +38,16 @@ const words = {
 
 export const webLink = z.url({ protocol: /^https?$/ })
 
+export const scheme = z.enum(["light", "dark"])
+export type Scheme = z.infer<typeof scheme>
+
 export const screenshotEntry = z.union([
   mediaPath,
   z.strictObject({
     file: mediaPath,
     caption: z.string().trim().max(200).optional(),
     platform: platform.optional().describe("The system the screenshot shows, when it isn't every one"),
+    scheme: scheme.optional().describe("The appearance the screenshot shows, when there's one of each"),
   }),
 ])
 export type ScreenshotEntry = z.infer<typeof screenshotEntry>
@@ -67,6 +74,9 @@ export const listingToml = z.strictObject({
     .max(MAX_SCREENSHOTS)
     .optional()
     .describe("In the order they're shown"),
+  video: mediaPath
+    .optional()
+    .describe("A WebM of up to 30 seconds that plays without sound, over and over, when it's featured"),
   listed: z
     .boolean()
     .optional()

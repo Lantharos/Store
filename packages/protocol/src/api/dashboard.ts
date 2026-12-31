@@ -41,6 +41,7 @@ export type ProofMethod = (typeof PROOF_METHODS)[number]
 export const MEDIA_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"] as const
 export const MAX_ICON_BYTES = 1024 * 1024
 export const MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
+export const MAX_VIDEO_BYTES = 8 * 1024 * 1024
 
 export interface Namespace {
   prefix: string
@@ -238,6 +239,7 @@ export interface SetupFiles {
 
 export interface ListingMeta {
   icon: string | null
+  video: string | null
   categories: string[]
   homepage: string | null
   support: string | null

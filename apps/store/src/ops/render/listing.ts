@@ -20,6 +20,7 @@ export async function listingBlocks(appId: string) {
       .orderBy(schema.screenshot.position),
   ])
   const icon = mediaUrl(meta?.iconKey)
+  const video = mediaUrl(meta?.videoKey)
   return [
     b.fields({
       "listed as": listing?.name ?? MISSING,
@@ -34,5 +35,6 @@ export async function listingBlocks(appId: string) {
     ...screenshots.map((shot) =>
       b.attachment({ name: shot.caption ?? `Screenshot ${shot.position + 1}`, url: fileUrl(shot.key) }),
     ),
+    ...(video ? [b.attachment({ name: "Video", url: video })] : []),
   ]
 }

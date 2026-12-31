@@ -24,7 +24,13 @@ export const catalogEntry = z.object({
   summary: z.string(),
   icon: z.string().nullable(),
   art: z.string().nullable(),
+  /** The first screenshot of the app in dark colours, when it says which one that is. */
+  art_dark: z.string().nullable(),
+  video: z.string().nullable(),
+  brand_color: z.string().nullable(),
   categories: z.array(z.string()),
+  /** Words people search for that its name and summary don't say, in English. */
+  keywords: z.array(z.string()),
   publisher: publisherSummary,
   platforms: z.partialRecord(platform, platformRelease),
   access,
@@ -37,6 +43,8 @@ export const catalog = stamp.extend({
   version: z.literal(1),
   generated: z.iso.datetime(),
   apps: z.array(catalogEntry),
+  /** The ids worth showing first this week, best first. */
+  featured: z.array(z.string()),
 })
 export type Catalog = z.infer<typeof catalog>
 

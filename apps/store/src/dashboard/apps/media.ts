@@ -3,12 +3,15 @@ import {
   type DashboardScreenshot,
   MAX_ICON_BYTES,
   MAX_SCREENSHOT_BYTES,
+  MAX_VIDEO_BYTES,
   paths,
   rasterIcon,
   reorderScreenshots,
   screenshotUpload,
   sha256Hex,
   sniffImage,
+  sniffVideo,
+  videoProblem,
 } from "@schelf/protocol"
 import { and, eq, max } from "drizzle-orm"
 import { Hono } from "hono"
@@ -18,7 +21,7 @@ import { db, schema } from "../../db/client.ts"
 import { fail, readBody, readQuery } from "../../lib/http.ts"
 import { randomId } from "../../lib/ids.ts"
 import { appAccess } from "../../publishers/access.ts"
-import { fileUrl } from "../../signing/records.ts"
+import { type AppRow, fileUrl } from "../../signing/records.ts"
 import { listingChanged } from "./listing.ts"
 
 const IMMUTABLE = "public, max-age=31536000, immutable"
@@ -26,16 +29,21 @@ const MIN_SCREENSHOT_EDGE = 640
 
 export const mediaRoutes = new Hono<SignedInVars>()
 
+async function receive(request: Request, limit: number, what: string) {
+  const length = Number(request.headers.get("content-length"))
+  if (!length || length > limit) fail(413, `${what} can be up to ${Math.round(limit / 1024 / 1024)} MB`)
+  const bytes = new Uint8Array(await request.arrayBuffer())
+  if (bytes.length > limit) fail(413, `${what} can be up to ${Math.round(limit / 1024 / 1024)} MB`)
+  return bytes
+}
+
 export async function storeImage(
   request: Request,
   keyFor: (hash: string, extension: string) => string,
   limit: number,
   allowSvg: boolean,
 ) {
-  const length = Number(request.headers.get("content-length"))
-  if (!length || length > limit) fail(413, `Images can be up to ${Math.round(limit / 1024 / 1024)} MB`)
-  const bytes = new Uint8Array(await request.arrayBuffer())
-  if (bytes.length > limit) fail(413, `Images can be up to ${Math.round(limit / 1024 / 1024)} MB`)
+  const bytes = await receive(request, limit, "Images")
   const image = sniffImage(bytes, allowSvg)
   if (!image) fail(422, allowSvg ? "Upload a PNG, JPEG, WebP or SVG" : "Upload a PNG, JPEG or WebP")
   const key = keyFor(await sha256Hex(bytes), image.extension)
@@ -69,6 +77,35 @@ mediaRoutes.put("/:id/icon", async (c) => {
   return c.json({ url: fileUrl(key) })
 })
 
+async function setVideo(app: AppRow, videoKey: string | null) {
+  await db
+    .insert(schema.listingMeta)
+    .values({ appId: app.id, videoKey })
+    .onConflictDoUpdate({ target: schema.listingMeta.appId, set: { videoKey } })
+  await listingChanged(app)
+}
+
+mediaRoutes.put("/:id/video", async (c) => {
+  const { app } = await appAccess(c.var.viewer, c.req.param("id"), "releases")
+  refuseIfListingInFiles(app)
+  const bytes = await receive(c.req.raw, MAX_VIDEO_BYTES, "Videos")
+  const video = sniffVideo(bytes)
+  if (!video) fail(422, "Upload a WebM")
+  const problem = videoProblem(video)
+  if (problem) fail(422, `The video ${problem}`)
+  const key = paths.media(app.id, await sha256Hex(bytes), video.extension)
+  await env.BUCKET.put(key, bytes, { httpMetadata: { contentType: video.type, cacheControl: IMMUTABLE } })
+  await setVideo(app, key)
+  return c.json({ url: fileUrl(key) })
+})
+
+mediaRoutes.delete("/:id/video", async (c) => {
+  const { app } = await appAccess(c.var.viewer, c.req.param("id"), "releases")
+  refuseIfListingInFiles(app)
+  await setVideo(app, null)
+  return c.body(null, 204)
+})
+
 mediaRoutes.post("/:id/screenshots", async (c) => {
   const { app } = await appAccess(c.var.viewer, c.req.param("id"), "releases")
   refuseIfListingInFiles(app)
@@ -94,6 +131,7 @@ mediaRoutes.post("/:id/screenshots", async (c) => {
     width: image.width,
     height: image.height,
     caption: options.caption ?? null,
+    scheme: null,
   }
   await db.insert(schema.screenshot).values(shot)
   await listingChanged(app)
@@ -106,6 +144,7 @@ mediaRoutes.post("/:id/screenshots", async (c) => {
       width: shot.width,
       height: shot.height,
       caption: shot.caption,
+      scheme: null,
     } satisfies DashboardScreenshot,
     201,
   )

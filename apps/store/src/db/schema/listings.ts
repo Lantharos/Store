@@ -27,6 +27,7 @@ export const listingMeta = sqliteTable("listing_meta", {
   privacyUrl: text("privacy_url"),
   contentRating: text("content_rating"),
   brandColor: text("brand_color"),
+  videoKey: text("video_key"),
 })
 
 export const screenshot = sqliteTable(
@@ -42,6 +43,7 @@ export const screenshot = sqliteTable(
     width: integer("width").notNull(),
     height: integer("height").notNull(),
     caption: text("caption"),
+    scheme: text("scheme", { enum: ["light", "dark"] }),
   },
   (table) => [index("screenshot_app").on(table.appId, table.position)],
 )

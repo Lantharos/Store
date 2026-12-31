@@ -24,6 +24,38 @@ function fakePng(width: number, height: number, seed: number) {
   return bytes
 }
 
+/** A WebM's header and tracks, without any frames. */
+function fakeWebm(width: number, height: number, seconds: number) {
+  const element = (id: number[], body: number[]) => [
+    ...id,
+    0x40 | (body.length >> 8),
+    body.length & 0xff,
+    ...body,
+  ]
+  const short = (value: number) => [value >> 8, value & 0xff]
+  const letters = (text: string) => [...new TextEncoder().encode(text)]
+  const duration = [...new Uint8Array(new Float64Array([seconds * 1000]).buffer)].reverse()
+  return new Uint8Array([
+    ...element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x82], letters("webm"))),
+    ...element(
+      [0x18, 0x53, 0x80, 0x67],
+      [
+        ...element([0x15, 0x49, 0xa9, 0x66], element([0x44, 0x89], duration)),
+        ...element(
+          [0x16, 0x54, 0xae, 0x6b],
+          element(
+            [0xae],
+            [
+              ...element([0x86], letters("V_VP9")),
+              ...element([0xe0], [...element([0xb0], short(width)), ...element([0xba], short(height))]),
+            ],
+          ),
+        ),
+      ],
+    ),
+  ])
+}
+
 const schelf = (appId: string, extra = "") =>
   `id = "${appId}"\nformat = "appimage"\nlisting = "store"\nrepository = "mira/notes"\n${extra}`
 
@@ -133,6 +165,37 @@ describe("applying the files", () => {
       `media/${appId}/${media[1]!.sha256}.png`,
       `media/${appId}/${media[0]!.sha256}.png`,
     ])
+  })
+
+  test("a video is taken when it's short enough to loop, and refused with its length when it isn't", async () => {
+    const { appId, token } = await publisherWithApp()
+    const send = async (seconds: number) => {
+      const bytes = fakeWebm(1280, 800, seconds)
+      const sha256 = await sha256Hex(bytes)
+      const sent = await call(token, `/apply/media/${sha256}?app=${appId}`, {
+        method: "PUT",
+        headers: { "content-length": String(bytes.length) },
+        body: bytes,
+      })
+      expect(sent.status).toBe(201)
+      const response = await apply(token, {
+        schelf_toml: schelf(appId),
+        listing_toml: 'name = "Notes"\nsummary = "Notes"\nvideo = "loop.webm"\n',
+        media: [{ path: "store/loop.webm", sha256, size: bytes.length }],
+      })
+      return { response, sha256 }
+    }
+    const long = await send(45)
+    expect(long.response.status).toBe(422)
+    expect(((await long.response.json()) as ApiError).config).toEqual([
+      expect.objectContaining({ key: "video", message: expect.stringContaining("45 seconds") }),
+    ])
+    const short = await send(12)
+    expect(((await short.response.json()) as ApplyResponse).applied).toBe(true)
+    const meta = await env.DB.prepare("SELECT video_key FROM listing_meta WHERE app_id = ?")
+      .bind(appId)
+      .first<{ video_key: string }>()
+    expect(meta?.video_key).toBe(`media/${appId}/${short.sha256}.webm`)
   })
 
   test("systems, parts and the privacy declaration come from schelf.toml", async () => {

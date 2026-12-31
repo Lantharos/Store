@@ -156,6 +156,7 @@ export async function appSettings(app: AppRow): Promise<AppSettings> {
     },
     meta: {
       icon: mediaUrl(meta?.iconKey),
+      video: mediaUrl(meta?.videoKey),
       categories: meta?.categories ?? [],
       homepage: meta?.homepage ?? null,
       support: meta?.support ?? null,
@@ -171,6 +172,7 @@ export async function appSettings(app: AppRow): Promise<AppSettings> {
       width: shot.width,
       height: shot.height,
       caption: shot.caption,
+      scheme: shot.scheme,
     })),
     trusted_publishers: publishers.map((row) => ({
       id: row.id,

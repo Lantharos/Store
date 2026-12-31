@@ -81,6 +81,7 @@ describe("an extension release in the signed index", () => {
     listing: {},
     icon: null,
     screenshots: [],
+    video: null,
     categories: [],
     homepage: null,
     support: null,
