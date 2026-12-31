@@ -10,10 +10,7 @@ const CATALOG_DELAY_SECONDS = 30
 const CATALOG_OVERDUE_MS = 10 * 60_000
 
 export type SigningJob =
-  | { type: "app"; id: string }
-  | { type: "catalog" }
-  | { type: "mirror" }
-  | { type: "revocations" }
+  { type: "app"; id: string } | { type: "catalog" } | { type: "mirror" } | { type: "revocations" }
 
 /** Asks for the catalog once for everything that changes in the next half minute, or again if that ask got lost. */
 async function queueCatalog() {
